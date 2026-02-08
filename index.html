@@ -13,7 +13,7 @@
       <header class="landing-header">
         <h1>Health Passport</h1>
         <p class="subtitle">A tool for advocating for your loved one in medical settings</p>
-        <p class="credit">Created by <em>The Ubuntu Journey</em></p>
+        <p class="credit">Created by <em><a href="https://theubuntujourney.substack.com/" target="_blank" rel="noopener">The Ubuntu Journey</a></em></p>
       </header>
 
       <div class="intro-text">
@@ -60,7 +60,14 @@
         <div class="progress-bar">
           <div class="progress-fill" id="progress-fill"></div>
         </div>
-        <div class="progress-text" id="progress-text">Section 1 of 6</div>
+        <nav class="section-nav" id="section-nav">
+          <button type="button" class="section-tab active" data-goto="0">Patient Info</button>
+          <button type="button" class="section-tab" data-goto="1">Safety</button>
+          <button type="button" class="section-tab" data-goto="2">Medications</button>
+          <button type="button" class="section-tab" data-goto="3">Allergies</button>
+          <button type="button" class="section-tab" data-goto="4">Contacts</button>
+          <button type="button" class="section-tab" data-goto="5">One Key Thing</button>
+        </nav>
       </header>
 
       <form id="passport-form" novalidate>
@@ -219,37 +226,27 @@
           <legend>Important Contacts</legend>
           <p class="section-help">Staff need to reach the right people quickly. Include primary caregiver, alternate contact, and key doctors.</p>
 
-          <h3 class="subsection-title">Primary Caregiver</h3>
-          <div class="field-row">
-            <div class="field-group flex-2">
-              <label for="contact-primary-name">Name <span class="required">*</span></label>
-              <input type="text" id="contact-primary-name" name="contactPrimaryName" required placeholder="Full name">
-            </div>
-            <div class="field-group flex-1">
-              <label for="contact-primary-phone">Phone <span class="required">*</span></label>
-              <input type="tel" id="contact-primary-phone" name="contactPrimaryPhone" required placeholder="(555) 555-5555">
-            </div>
-            <div class="field-group flex-1">
-              <label for="contact-primary-relationship">Relationship</label>
-              <input type="text" id="contact-primary-relationship" name="contactPrimaryRelationship" placeholder="e.g., Spouse, Parent">
-            </div>
-          </div>
-
-          <h3 class="subsection-title">Alternate Contact</h3>
-          <div class="field-row">
-            <div class="field-group flex-2">
-              <label for="contact-alt-name">Name</label>
-              <input type="text" id="contact-alt-name" name="contactAltName" placeholder="Full name">
-            </div>
-            <div class="field-group flex-1">
-              <label for="contact-alt-phone">Phone</label>
-              <input type="tel" id="contact-alt-phone" name="contactAltPhone" placeholder="(555) 555-5555">
-            </div>
-            <div class="field-group flex-1">
-              <label for="contact-alt-relationship">Relationship</label>
-              <input type="text" id="contact-alt-relationship" name="contactAltRelationship" placeholder="e.g., Sibling, Friend">
+          <h3 class="subsection-title">Contacts</h3>
+          <div id="contact-items" class="repeatable-group">
+            <div class="repeatable-item contact-item" data-index="0">
+              <div class="field-row">
+                <div class="field-group flex-2">
+                  <label>Name <span class="required">*</span></label>
+                  <input type="text" name="contactName[]" required placeholder="Full name">
+                </div>
+                <div class="field-group flex-1">
+                  <label>Phone <span class="required">*</span></label>
+                  <input type="tel" name="contactPhone[]" required placeholder="(555) 555-5555">
+                </div>
+                <div class="field-group flex-1">
+                  <label>Relationship</label>
+                  <input type="text" name="contactRelationship[]" placeholder="e.g., Spouse, Parent">
+                </div>
+              </div>
+              <button type="button" class="btn-remove-item" aria-label="Remove this contact" title="Remove">&times;</button>
             </div>
           </div>
+          <button type="button" class="btn-add-item" data-target="contact-items" data-type="contact">+ Add Another Contact</button>
 
           <h3 class="subsection-title">Key Doctors</h3>
           <div id="doctor-items" class="repeatable-group">
@@ -343,7 +340,7 @@
   </div>
 
   <!-- docx.js from CDN -->
-  <script src="https://unpkg.com/docx@9.1.1/build/index.umd.js"></script>
+  <script src="https://unpkg.com/docx@9.1.1/dist/index.iife.js"></script>
   <!-- FileSaver for download -->
   <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
 

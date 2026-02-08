@@ -67,6 +67,13 @@ body {
   font-size: 0.9rem;
   color: var(--color-text-muted);
 }
+.landing-header .credit a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.landing-header .credit a:hover {
+  text-decoration: underline;
+}
 
 .intro-text {
   max-width: var(--max-width);
@@ -197,10 +204,35 @@ body {
   border-radius: 3px;
   width: 16.67%;
 }
-.progress-text {
-  font-size: 0.85rem;
+.section-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+.section-tab {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+  font-family: inherit;
   color: var(--color-text-muted);
-  margin-top: 0.25rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.section-tab:hover {
+  background: var(--color-border-light);
+  color: var(--color-text);
+}
+.section-tab.active {
+  background: var(--color-primary);
+  color: white;
+  border-color: var(--color-primary);
+}
+.section-tab.visited {
+  color: var(--color-text);
+  border-color: var(--color-border);
 }
 
 /* ===== Form Sections ===== */

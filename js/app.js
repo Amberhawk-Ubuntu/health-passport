@@ -25,17 +25,20 @@
   const sections = form.querySelectorAll('.form-section');
   const totalSections = sections.length;
   let currentSection = 0;
+  const visitedSections = new Set([0]);
 
   const btnPrev = document.getElementById('btn-prev');
   const btnNext = document.getElementById('btn-next');
   const btnGenerate = document.getElementById('btn-generate');
   const progressFill = document.getElementById('progress-fill');
-  const progressText = document.getElementById('progress-text');
+  const sectionTabs = document.querySelectorAll('.section-tab');
 
   function updateSection() {
     sections.forEach((s, i) => {
       s.classList.toggle('active', i === currentSection);
     });
+
+    visitedSections.add(currentSection);
 
     btnPrev.disabled = currentSection === 0;
 
@@ -45,10 +48,25 @@
 
     const pct = ((currentSection + 1) / totalSections) * 100;
     progressFill.style.width = pct + '%';
-    progressText.textContent = `Section ${currentSection + 1} of ${totalSections}`;
+
+    // Update section tabs
+    sectionTabs.forEach((tab, i) => {
+      tab.classList.toggle('active', i === currentSection);
+      tab.classList.toggle('visited', i !== currentSection && visitedSections.has(i));
+    });
 
     window.scrollTo(0, 0);
   }
+
+  // Clickable section tabs
+  sectionTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = parseInt(tab.dataset.goto, 10);
+      if (target === currentSection) return;
+      currentSection = target;
+      updateSection();
+    });
+  });
 
   function validateCurrentSection() {
     const section = sections[currentSection];
@@ -115,6 +133,8 @@
         html = medicationTemplate(newIndex);
       } else if (type === 'allergy') {
         html = allergyTemplate(newIndex);
+      } else if (type === 'contact') {
+        html = contactTemplate(newIndex);
       } else if (type === 'doctor') {
         html = doctorTemplate(newIndex);
       } else {
@@ -205,6 +225,27 @@
       </div>`;
   }
 
+  function contactTemplate(index) {
+    return `
+      <div class="repeatable-item contact-item" data-index="${index}">
+        <div class="field-row">
+          <div class="field-group flex-2">
+            <label>Name</label>
+            <input type="text" name="contactName[]" placeholder="Full name">
+          </div>
+          <div class="field-group flex-1">
+            <label>Phone</label>
+            <input type="tel" name="contactPhone[]" placeholder="(555) 555-5555">
+          </div>
+          <div class="field-group flex-1">
+            <label>Relationship</label>
+            <input type="text" name="contactRelationship[]" placeholder="e.g., Sibling, Friend">
+          </div>
+        </div>
+        <button type="button" class="btn-remove-item" aria-label="Remove this contact" title="Remove">&times;</button>
+      </div>`;
+  }
+
   function doctorTemplate(index) {
     return `
       <div class="repeatable-item doctor-item" data-index="${index}">
@@ -289,14 +330,19 @@
       });
     });
 
-    // Contacts
-    data.contactPrimaryName = val('contact-primary-name');
-    data.contactPrimaryPhone = val('contact-primary-phone');
-    data.contactPrimaryRelationship = val('contact-primary-relationship');
-    data.contactAltName = val('contact-alt-name');
-    data.contactAltPhone = val('contact-alt-phone');
-    data.contactAltRelationship = val('contact-alt-relationship');
+    // Contacts (repeatable)
+    data.contacts = [];
+    document.querySelectorAll('.contact-item').forEach(item => {
+      const name = item.querySelector('[name="contactName[]"]').value.trim();
+      if (!name) return;
+      data.contacts.push({
+        name: name,
+        phone: item.querySelector('[name="contactPhone[]"]').value.trim(),
+        relationship: item.querySelector('[name="contactRelationship[]"]').value.trim()
+      });
+    });
 
+    // Doctors
     data.doctors = [];
     document.querySelectorAll('.doctor-item').forEach(item => {
       const name = item.querySelector('[name="doctorName[]"]').value.trim();
@@ -341,10 +387,14 @@
   });
 
   // DOCX download
-  function downloadDocx() {
+  async function downloadDocx() {
     const data = screens.output._passportData;
-    if (data) {
-      DocxGenerator.generate(data);
+    if (!data) return;
+    try {
+      await DocxGenerator.generate(data);
+    } catch (err) {
+      console.error('DOCX generation failed:', err);
+      alert('DOCX generation failed: ' + err.message + '\n\nTry using Print / Save as PDF instead.');
     }
   }
   document.getElementById('btn-download-docx').addEventListener('click', downloadDocx);
@@ -357,9 +407,10 @@
   document.getElementById('btn-print-html').addEventListener('click', printPassport);
   document.getElementById('btn-print-html-2').addEventListener('click', printPassport);
 
-  // Back to form
+  // Back to form (preserves data, lets user edit any section)
   document.getElementById('btn-back-form').addEventListener('click', () => {
     showScreen('form');
+    updateSection();
   });
 
   // Start over
@@ -367,6 +418,8 @@
     if (confirm('Start over? All entered data will be cleared.')) {
       form.reset();
       currentSection = 0;
+      visitedSections.clear();
+      visitedSections.add(0);
       updateSection();
       showScreen('landing');
     }

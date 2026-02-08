@@ -169,18 +169,19 @@ const DocxGenerator = {
       });
     }
 
-    if (data.contactPrimaryName) {
-      const rel = data.contactPrimaryRelationship ? ` (${data.contactPrimaryRelationship})` : '';
-      contactRows.push(contactRow('Primary Caregiver', `${data.contactPrimaryName}${rel}`, data.contactPrimaryPhone || ''));
+    if (data.contacts && data.contacts.length > 0) {
+      data.contacts.forEach((c, i) => {
+        const label = i === 0 ? 'Primary Contact' : 'Contact';
+        const rel = c.relationship ? ` (${c.relationship})` : '';
+        contactRows.push(contactRow(label, `${c.name}${rel}`, c.phone || ''));
+      });
     }
-    if (data.contactAltName) {
-      const rel = data.contactAltRelationship ? ` (${data.contactAltRelationship})` : '';
-      contactRows.push(contactRow('Alternate', `${data.contactAltName}${rel}`, data.contactAltPhone || ''));
+    if (data.doctors) {
+      data.doctors.forEach(d => {
+        const spec = d.specialty || 'Doctor';
+        contactRows.push(contactRow(spec, d.name, d.phone || ''));
+      });
     }
-    data.doctors.forEach(d => {
-      const spec = d.specialty || 'Doctor';
-      contactRows.push(contactRow(spec, d.name, d.phone || ''));
-    });
 
     if (contactRows.length > 1) {
       children.push(new Table({

@@ -79,15 +79,14 @@ const HtmlGenerator = {
     let contactHtml = '<h2>Important Contacts</h2>';
     contactHtml += '<table class="contacts-table"><thead><tr><th>Role</th><th>Name</th><th>Phone</th></tr></thead><tbody>';
 
-    if (data.contactPrimaryName) {
-      const rel = data.contactPrimaryRelationship ? ` (${esc(data.contactPrimaryRelationship)})` : '';
-      contactHtml += `<tr><td><strong>Primary Caregiver</strong></td><td>${esc(data.contactPrimaryName)}${rel}</td><td>${esc(data.contactPrimaryPhone)}</td></tr>`;
+    if (data.contacts && data.contacts.length > 0) {
+      data.contacts.forEach((c, i) => {
+        const label = i === 0 ? '<strong>Primary Contact</strong>' : 'Contact';
+        const rel = c.relationship ? ` (${esc(c.relationship)})` : '';
+        contactHtml += `<tr><td>${label}</td><td>${esc(c.name)}${rel}</td><td>${esc(c.phone || '')}</td></tr>`;
+      });
     }
-    if (data.contactAltName) {
-      const rel = data.contactAltRelationship ? ` (${esc(data.contactAltRelationship)})` : '';
-      contactHtml += `<tr><td><strong>Alternate</strong></td><td>${esc(data.contactAltName)}${rel}</td><td>${esc(data.contactAltPhone || '')}</td></tr>`;
-    }
-    if (data.doctors.length > 0) {
+    if (data.doctors && data.doctors.length > 0) {
       data.doctors.forEach(d => {
         const spec = d.specialty ? esc(d.specialty) : 'Doctor';
         contactHtml += `<tr><td>${spec}</td><td>${esc(d.name)}</td><td>${esc(d.phone || '')}</td></tr>`;
