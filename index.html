@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Passport - The Ubuntu Journey</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Landing / Pathway Selection -->
+    <div id="landing" class="screen active">
+      <header class="landing-header">
+        <h1>Health Passport</h1>
+        <p class="subtitle">A tool for advocating for your loved one in medical settings</p>
+        <p class="credit">Created by <em>The Ubuntu Journey</em></p>
+      </header>
+
+      <div class="intro-text">
+        <p>This passport helps medical staff who don't know your loved one provide safe, effective care quickly. It translates your lived expertise into specific information they need.</p>
+        <p><strong>All data stays on your device.</strong> Nothing is sent to any server.</p>
+      </div>
+
+      <div class="pathway-cards">
+        <button class="pathway-card emergency" id="btn-emergency">
+          <div class="pathway-icon">&#9888;</div>
+          <h2>Emergency Pathway</h2>
+          <p>5 core sections for immediate safety</p>
+          <ul>
+            <li>Critical Safety Information</li>
+            <li>Current Medications</li>
+            <li>Known Allergies</li>
+            <li>Emergency Contacts</li>
+            <li>One Key Thing</li>
+          </ul>
+          <span class="pathway-cta">Start Here</span>
+        </button>
+
+        <button class="pathway-card comprehensive" id="btn-comprehensive" disabled>
+          <div class="pathway-icon">&#128203;</div>
+          <h2>Comprehensive Pathway</h2>
+          <p>Full passport with all optional sections</p>
+          <ul>
+            <li>Everything in Emergency, plus:</li>
+            <li>Pain Processing &amp; Management</li>
+            <li>Communication &amp; Engagement</li>
+            <li>Notes for Care Team</li>
+            <li>And more...</li>
+          </ul>
+          <span class="pathway-cta">Coming Soon</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Form Screen -->
+    <div id="form-screen" class="screen">
+      <header class="form-header">
+        <button id="btn-back-landing" class="btn-back" aria-label="Back to start">&larr; Back</button>
+        <h1>Emergency Health Passport</h1>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text" id="progress-text">Section 1 of 6</div>
+      </header>
+
+      <form id="passport-form" novalidate>
+        <!-- Section 0: Patient Info (always first) -->
+        <fieldset class="form-section active" data-section="0">
+          <legend>Patient Information</legend>
+          <p class="section-help">Basic identifying information for the passport cover.</p>
+
+          <div class="field-group">
+            <label for="patient-name">Full Name <span class="required">*</span></label>
+            <input type="text" id="patient-name" name="patientName" required placeholder="Full legal name">
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="patient-dob">Date of Birth</label>
+              <input type="date" id="patient-dob" name="patientDob">
+            </div>
+            <div class="field-group">
+              <label for="patient-pronouns">Pronouns</label>
+              <select id="patient-pronouns" name="patientPronouns">
+                <option value="">Select...</option>
+                <option value="he/him">He/Him</option>
+                <option value="she/her">She/Her</option>
+                <option value="they/them">They/Them</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="patient-pcp">Primary Care Doctor</label>
+            <input type="text" id="patient-pcp" name="patientPcp" placeholder="Dr. Name - Phone">
+          </div>
+
+          <div class="field-group">
+            <label for="patient-situation">Current Situation</label>
+            <textarea id="patient-situation" name="patientSituation" rows="2" placeholder="Brief description of current medical situation"></textarea>
+          </div>
+        </fieldset>
+
+        <!-- Section 1: Critical Safety Information -->
+        <fieldset class="form-section" data-section="1">
+          <legend>&#9888; Critical Safety Information</legend>
+          <p class="section-help">Include anything that could cause <strong>immediate harm</strong> if missed. Use the format: <em>DO NOT [action] - [location/situation] due to [condition]. [Brief explanation of danger].</em></p>
+          <p class="section-tip">Ask yourself: "If a night shift nurse misses this, could my loved one be seriously harmed?"</p>
+
+          <div id="safety-items" class="repeatable-group">
+            <div class="repeatable-item" data-index="0">
+              <div class="field-group">
+                <label>Safety Restriction #1</label>
+                <textarea name="safetyItems[]" rows="3" placeholder="e.g., DO NOT use blood pressure cuff on right arm - dialysis access present, could cause permanent damage"></textarea>
+              </div>
+              <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
+            </div>
+          </div>
+          <button type="button" class="btn-add-item" data-target="safety-items" data-label="Safety Restriction">+ Add Another Safety Item</button>
+
+          <div class="field-group">
+            <label>
+              <input type="checkbox" name="noSafetyItems" id="no-safety-items">
+              No critical safety restrictions apply
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Section 2: Current Medications -->
+        <fieldset class="form-section" data-section="2">
+          <legend>Current Medications</legend>
+          <p class="section-help">Quick reference for medical staff, especially during facility transitions. Include dose, frequency, and prescriber if known. Group by purpose if possible.</p>
+          <p class="section-tip">Include over-the-counter medications, supplements, vitamins, and herbal remedies taken regularly.</p>
+
+          <div id="medication-items" class="repeatable-group">
+            <div class="repeatable-item medication-item" data-index="0">
+              <div class="field-row">
+                <div class="field-group flex-2">
+                  <label>Medication Name</label>
+                  <input type="text" name="medName[]" placeholder="e.g., Gabapentin">
+                </div>
+                <div class="field-group flex-1">
+                  <label>Dose</label>
+                  <input type="text" name="medDose[]" placeholder="e.g., 300mg">
+                </div>
+                <div class="field-group flex-1">
+                  <label>Frequency</label>
+                  <input type="text" name="medFrequency[]" placeholder="e.g., 3x daily">
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group flex-2">
+                  <label>Purpose / Category</label>
+                  <input type="text" name="medPurpose[]" placeholder="e.g., Pain Management">
+                </div>
+                <div class="field-group flex-2">
+                  <label>Prescriber</label>
+                  <input type="text" name="medPrescriber[]" placeholder="e.g., Dr. Smith">
+                </div>
+              </div>
+              <button type="button" class="btn-remove-item" aria-label="Remove this medication" title="Remove">&times;</button>
+            </div>
+          </div>
+          <button type="button" class="btn-add-item" data-target="medication-items" data-type="medication">+ Add Another Medication</button>
+
+          <div class="field-group">
+            <label>
+              <input type="checkbox" name="noMedications" id="no-medications">
+              No current medications
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Section 3: Known Allergies -->
+        <fieldset class="form-section" data-section="3">
+          <legend>Known Allergies</legend>
+          <p class="section-help">List each allergy with the specific reaction type. Include clarifications for unusual situations (e.g., "can eat eggs but not egg-based vaccines").</p>
+
+          <div id="allergy-items" class="repeatable-group">
+            <div class="repeatable-item allergy-item" data-index="0">
+              <div class="field-row">
+                <div class="field-group flex-2">
+                  <label>Allergen</label>
+                  <input type="text" name="allergyName[]" placeholder="e.g., Penicillin">
+                </div>
+                <div class="field-group flex-1">
+                  <label>Reaction Type</label>
+                  <select name="allergyReaction[]">
+                    <option value="">Select...</option>
+                    <option value="anaphylaxis">Anaphylaxis</option>
+                    <option value="rash">Rash / Hives</option>
+                    <option value="swelling">Swelling</option>
+                    <option value="breathing">Breathing Difficulty</option>
+                    <option value="nausea">Nausea / GI</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label>Notes / Special Circumstances</label>
+                <input type="text" name="allergyNotes[]" placeholder="e.g., Documented 1995, carries EpiPen">
+              </div>
+              <button type="button" class="btn-remove-item" aria-label="Remove this allergy" title="Remove">&times;</button>
+            </div>
+          </div>
+          <button type="button" class="btn-add-item" data-target="allergy-items" data-type="allergy">+ Add Another Allergy</button>
+
+          <div class="field-group">
+            <label>
+              <input type="checkbox" name="noAllergies" id="no-allergies">
+              No known allergies (NKDA)
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Section 4: Emergency Contacts -->
+        <fieldset class="form-section" data-section="4">
+          <legend>Important Contacts</legend>
+          <p class="section-help">Staff need to reach the right people quickly. Include primary caregiver, alternate contact, and key doctors.</p>
+
+          <h3 class="subsection-title">Primary Caregiver</h3>
+          <div class="field-row">
+            <div class="field-group flex-2">
+              <label for="contact-primary-name">Name <span class="required">*</span></label>
+              <input type="text" id="contact-primary-name" name="contactPrimaryName" required placeholder="Full name">
+            </div>
+            <div class="field-group flex-1">
+              <label for="contact-primary-phone">Phone <span class="required">*</span></label>
+              <input type="tel" id="contact-primary-phone" name="contactPrimaryPhone" required placeholder="(555) 555-5555">
+            </div>
+            <div class="field-group flex-1">
+              <label for="contact-primary-relationship">Relationship</label>
+              <input type="text" id="contact-primary-relationship" name="contactPrimaryRelationship" placeholder="e.g., Spouse, Parent">
+            </div>
+          </div>
+
+          <h3 class="subsection-title">Alternate Contact</h3>
+          <div class="field-row">
+            <div class="field-group flex-2">
+              <label for="contact-alt-name">Name</label>
+              <input type="text" id="contact-alt-name" name="contactAltName" placeholder="Full name">
+            </div>
+            <div class="field-group flex-1">
+              <label for="contact-alt-phone">Phone</label>
+              <input type="tel" id="contact-alt-phone" name="contactAltPhone" placeholder="(555) 555-5555">
+            </div>
+            <div class="field-group flex-1">
+              <label for="contact-alt-relationship">Relationship</label>
+              <input type="text" id="contact-alt-relationship" name="contactAltRelationship" placeholder="e.g., Sibling, Friend">
+            </div>
+          </div>
+
+          <h3 class="subsection-title">Key Doctors</h3>
+          <div id="doctor-items" class="repeatable-group">
+            <div class="repeatable-item doctor-item" data-index="0">
+              <div class="field-row">
+                <div class="field-group flex-2">
+                  <label>Doctor Name</label>
+                  <input type="text" name="doctorName[]" placeholder="Dr. Name">
+                </div>
+                <div class="field-group flex-1">
+                  <label>Specialty</label>
+                  <input type="text" name="doctorSpecialty[]" placeholder="e.g., Cardiologist">
+                </div>
+                <div class="field-group flex-1">
+                  <label>Phone</label>
+                  <input type="tel" name="doctorPhone[]" placeholder="(555) 555-5555">
+                </div>
+              </div>
+              <button type="button" class="btn-remove-item" aria-label="Remove this doctor" title="Remove">&times;</button>
+            </div>
+          </div>
+          <button type="button" class="btn-add-item" data-target="doctor-items" data-type="doctor">+ Add Another Doctor</button>
+        </fieldset>
+
+        <!-- Section 5: One Key Thing -->
+        <fieldset class="form-section" data-section="5">
+          <legend>One Key Thing</legend>
+          <p class="section-help">If medical staff could only know <strong>one thing</strong> beyond the medical basics, what would keep your loved one safest and most understood?</p>
+
+          <div class="field-group">
+            <label for="one-key-category">Category</label>
+            <select id="one-key-category" name="oneKeyCategory">
+              <option value="">Select what this is about...</option>
+              <option value="communication">Communication - How they communicate differently</option>
+              <option value="behavior">Behavioral Response - What their reactions actually mean</option>
+              <option value="pain">Pain Processing - How they experience/express pain differently</option>
+              <option value="sensory">Sensory Needs - Sensitivities that affect care</option>
+              <option value="cooperation">Cooperation - How to gain trust and partnership</option>
+              <option value="identity">Who They Are - Core trait that matters for care</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="one-key-text">Describe the one key thing</label>
+            <textarea id="one-key-text" name="oneKeyText" rows="4" placeholder="e.g., &quot;What looks like non-compliance is usually unmanaged pain. If they seem to be refusing care, ask about pain first. Early pain intervention prevents escalation.&quot;"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="passport-author">Passport Prepared By</label>
+            <input type="text" id="passport-author" name="passportAuthor" placeholder="Your name">
+          </div>
+        </fieldset>
+      </form>
+
+      <!-- Navigation -->
+      <div class="form-nav">
+        <button type="button" id="btn-prev" class="btn btn-secondary" disabled>&larr; Previous</button>
+        <button type="button" id="btn-next" class="btn btn-primary">Next &rarr;</button>
+        <button type="button" id="btn-generate" class="btn btn-primary" style="display:none;">Generate Passport</button>
+      </div>
+    </div>
+
+    <!-- Output Screen -->
+    <div id="output-screen" class="screen">
+      <header class="output-header">
+        <button id="btn-back-form" class="btn-back" aria-label="Back to form">&larr; Edit Form</button>
+        <h1>Your Health Passport</h1>
+      </header>
+
+      <div class="output-actions">
+        <button type="button" id="btn-download-docx" class="btn btn-primary">Download DOCX</button>
+        <button type="button" id="btn-print-html" class="btn btn-secondary">Print / Save as PDF</button>
+      </div>
+
+      <div id="passport-preview" class="passport-preview">
+        <!-- Filled by html-generator.js -->
+      </div>
+
+      <div class="output-actions bottom">
+        <button type="button" id="btn-download-docx-2" class="btn btn-primary">Download DOCX</button>
+        <button type="button" id="btn-print-html-2" class="btn btn-secondary">Print / Save as PDF</button>
+        <button type="button" id="btn-start-over" class="btn btn-danger">Start Over</button>
+      </div>
+
+      <footer class="output-footer">
+        <p>Created with the Health Passport tool by <em>The Ubuntu Journey</em> &mdash; <a href="https://theubuntujourney.substack.com/" target="_blank" rel="noopener">theubuntujourney.substack.com</a></p>
+        <p><strong>All data was processed locally on your device. Nothing was sent to any server.</strong></p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- docx.js from CDN -->
+  <script src="https://unpkg.com/docx@9.1.1/build/index.umd.js"></script>
+  <!-- FileSaver for download -->
+  <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+  <script src="js/html-generator.js"></script>
+  <script src="js/docx-generator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
