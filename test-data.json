@@ -1,0 +1,100 @@
+{
+  "patient-name": "Jane Doe",
+  "patient-dob": "1955-03-15",
+  "patient-pronouns": "she/her",
+  "patient-pcp": "Dr. Martinez - (555) 100-2000",
+  "patient-situation": "Post-hip replacement recovery, chronic pain management",
+  "one-key-category": "behavior",
+  "one-key-text": "What looks like non-compliance is usually unmanaged pain. If she seems to be refusing care, ask about pain first. Early pain intervention prevents escalation.",
+  "passport-author": "John Doe",
+  "no-safety-items": false,
+  "no-medications": false,
+  "no-allergies": false,
+  "safetyItems": [
+    "DO NOT position flat on back - aspiration risk due to swallowing difficulties",
+    "DO NOT use blood pressure cuff on right arm - dialysis access present, could cause permanent damage"
+  ],
+  "medications": [
+    {
+      "name": "Gabapentin",
+      "dose": "300mg",
+      "frequency": "3x daily",
+      "purpose": "Pain Management",
+      "prescriber": "Dr. Smith"
+    },
+    {
+      "name": "Tramadol",
+      "dose": "50mg",
+      "frequency": "As needed (max 4x daily)",
+      "purpose": "Pain Management",
+      "prescriber": "Dr. Smith"
+    },
+    {
+      "name": "Lisinopril",
+      "dose": "10mg",
+      "frequency": "Once daily",
+      "purpose": "Blood Pressure",
+      "prescriber": "Dr. Martinez"
+    },
+    {
+      "name": "Vitamin D",
+      "dose": "2000 IU",
+      "frequency": "Once daily",
+      "purpose": "Supplement",
+      "prescriber": ""
+    }
+  ],
+  "allergies": [
+    {
+      "name": "Penicillin",
+      "reaction": "anaphylaxis",
+      "notes": "Documented 1995, carries EpiPen"
+    },
+    {
+      "name": "Morphine",
+      "reaction": "nausea",
+      "notes": "Severe nausea and confusion - not true allergy but avoid use"
+    },
+    {
+      "name": "Latex",
+      "reaction": "rash",
+      "notes": "Use non-latex gloves for all procedures"
+    }
+  ],
+  "contacts": [
+    {
+      "name": "John Doe",
+      "phone": "(555) 200-3000",
+      "relationship": "Spouse"
+    },
+    {
+      "name": "Sarah Doe",
+      "phone": "(555) 200-4000",
+      "relationship": "Daughter"
+    },
+    {
+      "name": "Mike Doe",
+      "phone": "(555) 200-5000",
+      "relationship": "Son"
+    }
+  ],
+  "doctors": [
+    {
+      "name": "Dr. Martinez",
+      "specialty": "Primary Care",
+      "phone": "(555) 100-2000"
+    },
+    {
+      "name": "Dr. Smith",
+      "specialty": "Pain Management",
+      "phone": "(555) 100-3000"
+    },
+    {
+      "name": "Dr. Patel",
+      "specialty": "Orthopedics",
+      "phone": "(555) 100-4000"
+    }
+  ],
+  "_savedAt": "2026-07-28T12:00:00.000Z",
+  "_version": 1
+}

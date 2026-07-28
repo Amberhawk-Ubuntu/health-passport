@@ -109,6 +109,62 @@
     }
   });
 
+  // ===== Save / Load =====
+  const btnSaveProgress = document.getElementById('btn-save-progress');
+  const btnLoadFile = document.getElementById('btn-load-file');
+  const autosaveBanner = document.getElementById('autosave-banner');
+
+  btnSaveProgress.addEventListener('click', () => {
+    SaveLoad.exportToFile();
+    btnSaveProgress.textContent = 'Saved!';
+    btnSaveProgress.classList.add('saved');
+    setTimeout(() => {
+      btnSaveProgress.textContent = 'Save Progress';
+      btnSaveProgress.classList.remove('saved');
+    }, 2000);
+  });
+
+  btnLoadFile.addEventListener('click', async () => {
+    const ok = await SaveLoad.importFromFile();
+    if (ok) {
+      showScreen('form');
+      currentSection = 0;
+      updateSection();
+    }
+  });
+
+  document.getElementById('btn-resume-autosave').addEventListener('click', () => {
+    const state = SaveLoad.loadAutoSave();
+    if (state) {
+      SaveLoad.restoreFormState(state);
+      autosaveBanner.style.display = 'none';
+      showScreen('form');
+      currentSection = 0;
+      updateSection();
+    }
+  });
+
+  document.getElementById('btn-dismiss-autosave').addEventListener('click', () => {
+    SaveLoad.clearAutoSave();
+    autosaveBanner.style.display = 'none';
+  });
+
+  // Auto-save on field changes (debounced)
+  let autoSaveTimer = null;
+  form.addEventListener('input', () => {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => SaveLoad.autoSave(), 1000);
+  });
+  form.addEventListener('change', () => {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => SaveLoad.autoSave(), 500);
+  });
+
+  // Show autosave banner on landing if there's saved progress
+  if (SaveLoad.hasAutoSave()) {
+    autosaveBanner.style.display = '';
+  }
+
   // ===== Pathway Selection =====
   document.getElementById('btn-emergency').addEventListener('click', () => {
     showScreen('form');
@@ -417,6 +473,7 @@
   document.getElementById('btn-start-over').addEventListener('click', () => {
     if (confirm('Start over? All entered data will be cleared.')) {
       form.reset();
+      SaveLoad.clearAutoSave();
       currentSection = 0;
       visitedSections.clear();
       visitedSections.add(0);
