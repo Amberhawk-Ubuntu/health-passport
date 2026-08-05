@@ -26,13 +26,12 @@ Then just open `index.html` in your browser.
 - The app never makes a network call with your data — there's no `fetch`, `XMLHttpRequest`, or
   similar anywhere in the code. Everything you type lives only in your browser (in-memory, plus
   an optional local autosave), and the DOCX/PDF you generate is built entirely client-side.
-- Two small third-party libraries ([`docx`](https://unpkg.com/docx@9.1.1/dist/index.iife.js) and
-  [`file-saver`](https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js)) are loaded from a CDN
-  when the page loads. That's a request for library *code*, never for anything you've typed into
-  the form.
+- The two third-party libraries the app depends on (`docx` and `file-saver`) are vendored into
+  this repo under [`vendor/`](vendor/) rather than loaded from a CDN, so the app makes **zero**
+  third-party network requests — everything it needs ships in the repo itself.
 - Hosting the app on a URL (e.g. GitHub Pages) doesn't change any of this — the browser still
-  does all the work locally. The only thing a host can see is that the page itself was requested,
-  same as visiting any website.
+  does all the work locally. The only network request involved, ever, is the initial page load
+  itself (same as visiting any website); nothing you type is ever part of that.
 
 ## Development
 

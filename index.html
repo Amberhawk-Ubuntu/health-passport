@@ -367,10 +367,11 @@
     </div>
   </div>
 
-  <!-- docx.js from CDN -->
-  <script src="https://unpkg.com/docx@9.1.1/dist/index.iife.js"></script>
-  <!-- FileSaver for download -->
-  <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+  <!-- docx.js, vendored locally (see vendor/README.md) so nothing is fetched from a
+       third party at runtime -->
+  <script src="vendor/docx.iife.js"></script>
+  <!-- FileSaver for download, vendored locally -->
+  <script src="vendor/FileSaver.min.js"></script>
 
   <script src="js/html-generator.js"></script>
   <script src="js/logo-data.js"></script>

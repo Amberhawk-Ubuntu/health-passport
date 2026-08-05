@@ -15,20 +15,26 @@ That promise is a hard constraint on the architecture, not just copy — see "In
 
 - Plain **HTML/CSS/JS** — no framework, no bundler, no build step, no npm/pnpm/node_modules.
 - No backend, no database, no server-side anything.
-- Two third-party libraries loaded straight from CDN in `index.html`:
-  - [`docx`](https://unpkg.com/docx@9.1.1/dist/index.iife.js) (v9.1.1) — builds the `.docx` file
-  - [`file-saver`](https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js) (v2.0.5) — triggers the download
+- Two third-party libraries, vendored (checked in, not CDN-loaded) under `vendor/` — see
+  `vendor/README.md` for versions/provenance/how to bump:
+  - `docx` — builds the `.docx` file
+  - `file-saver` — triggers the download
+  These used to load from unpkg.com at runtime; they were vendored so the hosted (GitHub Pages)
+  version makes **zero third-party network requests**, keeping the "nothing leaves your device"
+  promise literal even for a URL-hosted deployment, not just the local `file://` case.
 - Runs by opening `index.html` directly in a browser. No dev server required (a static server is
   fine if you hit `file://` CORS quirks, but isn't part of the normal workflow).
-- **GitHub and Docker/WSL2 are out of scope for this project for now** — there is a local `.git`
-  repo, but don't wire up GitHub-based workflows (Actions, PR automation, etc.) unless asked.
+- The repo lives on GitHub as `Amberhawk-Ubuntu/health-passport`, intended to be public and
+  hosted via GitHub Pages (Settings → Pages → Deploy from a branch) — a normal `git push` is
+  enough to ship a change once that's set up, no Actions/CI workflow needed. Don't add CI config
+  or other GitHub-workflow automation beyond that unless asked.
 
 ## File layout
 
 ```
 health-passport/
 ├── index.html              All screens (landing / form / output) as hidden/shown divs. Loads
-│                            the CDN libs, then the four scripts below in dependency order.
+│                            the vendored libs, then the five scripts below in dependency order.
 ├── css/
 │   └── styles.css          Single stylesheet. CSS custom properties in :root for colors/sizing.
 │                            Includes a @media print block (the "Print / Save as PDF" path) and
@@ -40,9 +46,16 @@ health-passport/
 │   │                        the `docx` library. Mirrors html-generator's structure/sections.
 │   ├── save-load.js        SaveLoad — collect/restore form state, export/import as .json file,
 │   │                        and localStorage autosave (key: healthPassport_autosave).
+│   ├── logo-data.js         LOGO_BASE64 — base64 PNG of the brand logo, embedded so
+│   │                         docx-generator.js can include it without a network/file fetch.
 │   └── app.js               Wires everything up: screen switching, multi-step form navigation,
 │                             repeatable field groups (medications/allergies/contacts/doctors),
 │                             validation, and the buttons that call the generators above.
+├── assets/                 Logo PNGs used by index.html/html-generator.js (on-screen/print) —
+│                            see the git history for why there are two butterfly logo files.
+├── vendor/                 Vendored copies of the `docx` and `file-saver` libraries (see
+│                            vendor/README.md) — not CDN-loaded, so the hosted version makes no
+│                            third-party requests.
 └── test-data.json          Sample filled-out state, shaped like SaveLoad's export format
                              (keys are DOM ids, e.g. "patient-name"), for manual testing via
                              "Load Saved Passport".
