@@ -7,6 +7,12 @@
 const SaveLoad = {
   STORAGE_KEY: 'healthPassport_autosave',
 
+  // Live handle to the file currently being saved to (File System Access API only).
+  // Letting a save reuse this handle is what makes "Save" overwrite in place instead
+  // of creating a new download each time.
+  fileHandle: null,
+  currentFileName: null,
+
   collectFormState() {
     const state = {};
 
@@ -172,22 +178,94 @@ const SaveLoad = {
     }
   },
 
-  exportToFile() {
-    const state = this.collectFormState();
-    const json = JSON.stringify(state, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const name = state['patient-name']
+  _defaultFileName(state) {
+    return state['patient-name']
       ? `health_passport_${state['patient-name'].replace(/\s+/g, '_')}.json`
       : 'health_passport_save.json';
-
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    URL.revokeObjectURL(a.href);
   },
 
-  importFromFile() {
+  _ensureJsonExt(name) {
+    return /\.json$/i.test(name) ? name : `${name}.json`;
+  },
+
+  _supportsFileSystemAccess() {
+    return typeof window.showSaveFilePicker === 'function';
+  },
+
+  /**
+   * Save the current form state to a file.
+   * - filename: name the user typed in; falls back to the current/default name.
+   * - forceNew: always target a brand-new file (new picker / new handle) instead of
+   *   overwriting whatever was last saved to -- used for "Save As New File" so a
+   *   caregiver can keep separate files for themselves and a family member.
+   * Returns { ok, fileName, fallback, cancelled }.
+   */
+  async saveToFile({ filename, forceNew = false } = {}) {
+    const state = this.collectFormState();
+    const json = JSON.stringify(state, null, 2);
+    const desiredName = filename
+      ? this._ensureJsonExt(filename)
+      : (this.currentFileName || this._defaultFileName(state));
+
+    if (this._supportsFileSystemAccess()) {
+      try {
+        const needsNewHandle = forceNew || !this.fileHandle || this.currentFileName !== desiredName;
+        if (needsNewHandle) {
+          this.fileHandle = await window.showSaveFilePicker({
+            suggestedName: desiredName,
+            types: [{ description: 'Health Passport Save File', accept: { 'application/json': ['.json'] } }]
+          });
+        }
+        const writable = await this.fileHandle.createWritable();
+        await writable.write(json);
+        await writable.close();
+        this.currentFileName = this.fileHandle.name;
+        return { ok: true, fileName: this.currentFileName };
+      } catch (err) {
+        if (err && err.name === 'AbortError') return { ok: false, cancelled: true };
+        throw err;
+      }
+    }
+
+    // Fallback for browsers without the File System Access API: every save is a
+    // plain download using the chosen name. Whether that overwrites the previous
+    // copy on disk depends on the browser's own download settings, not this app.
+    const blob = new Blob([json], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = desiredName;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    this.currentFileName = desiredName;
+    return { ok: true, fileName: desiredName, fallback: true };
+  },
+
+  async importFromFile() {
+    if (this._supportsFileSystemAccess() && typeof window.showOpenFilePicker === 'function') {
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'Health Passport Save File', accept: { 'application/json': ['.json'] } }],
+          multiple: false
+        });
+        const file = await handle.getFile();
+        const text = await file.text();
+        const state = JSON.parse(text);
+        if (!state._version) {
+          alert('This file does not appear to be a Health Passport save file.');
+          return false;
+        }
+        const ok = this.restoreFormState(state);
+        if (ok) {
+          this.fileHandle = handle;
+          this.currentFileName = handle.name;
+        }
+        return ok;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return false;
+        // Fall through to the legacy file input below for any other failure.
+      }
+    }
+
     return new Promise((resolve, reject) => {
       const input = document.createElement('input');
       input.type = 'file';
@@ -206,6 +284,10 @@ const SaveLoad = {
               return;
             }
             const ok = this.restoreFormState(state);
+            if (ok) {
+              this.fileHandle = null;
+              this.currentFileName = file.name;
+            }
             resolve(ok);
           } catch (err) {
             alert('Could not read file: ' + err.message);

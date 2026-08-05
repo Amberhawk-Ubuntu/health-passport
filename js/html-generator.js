@@ -111,11 +111,15 @@ const HtmlGenerator = {
       <div class="passport-footer">
         <p><strong>Last updated:</strong> ${today}
         ${data.passportAuthor ? ` &nbsp;|&nbsp; <strong>By:</strong> ${esc(data.passportAuthor)}` : ''}</p>
-        <p><em>Created with the Health Passport tool by The Ubuntu Journey &mdash; theubuntujourney.substack.com</em></p>
+        <div class="footer-credit">
+          <img src="assets/logo-new-butterfly-color.png" alt="" class="footer-logo">
+          <p><em>Created with the Health Passport tool by The Ubuntu Journey &mdash; theubuntujourney.substack.com</em></p>
+        </div>
       </div>
     `);
 
-    return `<div class="passport-doc">${sections.join('')}</div>`;
+    const wrapped = sections.map(s => `<div class="passport-section">${s}</div>`).join('');
+    return `<div class="passport-doc">${wrapped}</div>`;
   }
 };
 

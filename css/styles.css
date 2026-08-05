@@ -6,30 +6,68 @@
 }
 
 :root {
-  --color-bg: #f8f9fa;
+  /* ---------- The Ubuntu Journey — raw brand palette ---------- */
+  --uj-terracotta:      #C1552D; /* headers, emphasis, brand identity */
+  --uj-terracotta-dark: #A8492A; /* hover state */
+  --uj-navy:            #2C4F7C; /* hyperlinks (always underlined) */
+  --uj-mid-orange:      #E88A3C; /* borders, dividers, callouts */
+  --uj-golden-orange:   #F4A942; /* decorative highlights */
+  --uj-teal:            #1A7B7B; /* UI emphasis: chrome, furniture, focus states */
+  --uj-teal-dark:       #155F5F; /* hover/active state */
+  --uj-charcoal:        #2C2C2C; /* body text */
+  --uj-gray:            #666666; /* secondary / muted text */
+
+  --uj-terracotta-tint: #FBEEE8;
+  --uj-golden-tint:     #FEF6E6;
+  --uj-teal-tint:       #E6F1F1;
+  --uj-charcoal-tint:   #F2F2F2;
+  --uj-gray-line:       #E5E5E5;
+  --uj-paper:           #F9F9F9;
+
+  /* ---------- Semantic tokens used throughout this file ---------- */
+  --color-bg: var(--uj-paper);
   --color-surface: #ffffff;
-  --color-text: #212529;
-  --color-text-muted: #6c757d;
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8;
-  --color-danger: #dc2626;
-  --color-danger-light: #fef2f2;
-  --color-danger-border: #fca5a5;
-  --color-warning: #d97706;
-  --color-warning-light: #fffbeb;
-  --color-warning-border: #fcd34d;
-  --color-success: #059669;
-  --color-border: #dee2e6;
-  --color-border-light: #e9ecef;
+  --color-text: var(--uj-charcoal);
+  --color-text-muted: var(--uj-gray);
+
+  --color-primary: var(--uj-terracotta);       /* primary CTAs + brand identity */
+  --color-primary-dark: var(--uj-terracotta-dark);
+  --color-action: var(--uj-teal);              /* secondary chrome: tabs, progress, save */
+  --color-action-dark: var(--uj-teal-dark);
+
+  --color-danger: var(--uj-terracotta);        /* true safety-critical / destructive */
+  --color-danger-light: var(--uj-terracotta-tint);
+  --color-danger-border: var(--uj-terracotta);
+
+  --color-highlight: var(--uj-golden-orange);  /* tips, gentle callouts */
+  --color-highlight-light: var(--uj-golden-tint);
+  --color-highlight-border: var(--uj-golden-orange);
+
+  --color-success: var(--uj-teal);
+  --color-link: var(--uj-navy);
+  --color-link-hover: var(--uj-teal);
+
+  --color-border: var(--uj-gray-line);
+  --color-border-light: var(--uj-gray-line);
+  --color-divider: var(--uj-mid-orange);
   --color-input-bg: #ffffff;
-  --color-input-border: #ced4da;
-  --color-input-focus: #2563eb;
-  --radius: 8px;
-  --radius-sm: 4px;
-  --shadow: 0 1px 3px rgba(0,0,0,0.1);
-  --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+  --color-input-border: var(--uj-gray-line);
+  --color-input-focus: var(--uj-navy);
+  --shadow-focus: 0 0 0 3px rgba(44, 79, 124, 0.28);
+
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-lg: 8px;
+  --shadow: 0 1px 3px rgba(44, 44, 44, 0.08);
+  --shadow-md: 0 4px 10px rgba(44, 44, 44, 0.10), 0 1px 3px rgba(44, 44, 44, 0.06);
   --max-width: 720px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Arial is the brand's intentional choice for accessibility: dyslexia-friendly,
+     screen-reader compatible, universal. Do not substitute without approval. */
+  --font-sans: Arial, "Liberation Sans", "Nimbus Sans", "Helvetica Neue", Helvetica, system-ui, sans-serif;
+}
+
+html {
+  font-size: 106%;
 }
 
 body {
@@ -53,10 +91,24 @@ body {
   text-align: center;
   padding: 3rem 1.5rem 1rem;
 }
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+}
+.brand-logo {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
 .landing-header h1 {
   font-size: 2rem;
   font-weight: 700;
-  margin-bottom: 0.25rem;
+  color: var(--color-primary);
+  margin-bottom: 0;
 }
 .landing-header .subtitle {
   font-size: 1.1rem;
@@ -68,11 +120,12 @@ body {
   color: var(--color-text-muted);
 }
 .landing-header .credit a {
-  color: var(--color-primary);
-  text-decoration: none;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .landing-header .credit a:hover {
-  text-decoration: underline;
+  color: var(--color-link-hover);
 }
 
 .intro-text {
@@ -97,15 +150,15 @@ body {
   max-width: var(--max-width);
   margin: 0 auto 1rem;
   padding: 0.75rem 1.5rem;
-  background: var(--color-warning-light);
-  border: 1px solid var(--color-warning-border);
+  background: var(--color-highlight-light);
+  border-left: 4px solid var(--color-highlight-border);
   border-radius: var(--radius);
   text-align: center;
 }
 .autosave-banner p {
   margin-bottom: 0.5rem;
   font-weight: 600;
-  color: var(--color-warning);
+  color: var(--uj-charcoal);
 }
 .autosave-actions {
   display: flex;
@@ -124,7 +177,7 @@ body {
 .pathway-card {
   background: var(--color-surface);
   border: 2px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   padding: 2rem 1.5rem;
   max-width: 340px;
   width: 100%;
@@ -136,7 +189,7 @@ body {
   color: inherit;
 }
 .pathway-card:hover:not(:disabled) {
-  border-color: var(--color-primary);
+  border-color: var(--uj-mid-orange);
   box-shadow: var(--shadow-md);
 }
 .pathway-card:disabled {
@@ -151,6 +204,7 @@ body {
 
 .pathway-card h2 {
   font-size: 1.25rem;
+  color: var(--uj-charcoal);
   margin-bottom: 0.25rem;
 }
 .pathway-card > p {
@@ -185,8 +239,8 @@ body {
   background: var(--color-primary);
   color: white;
   padding: 0.5rem 1.25rem;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
+  border-radius: var(--radius);
+  font-weight: 700;
   font-size: 0.9rem;
 }
 .pathway-card:disabled .pathway-cta {
@@ -201,13 +255,14 @@ body {
 }
 .form-header h1 {
   font-size: 1.5rem;
+  color: var(--color-primary);
   margin-bottom: 0.75rem;
 }
 
 .btn-back {
   background: none;
   border: none;
-  color: var(--color-primary);
+  color: var(--color-link);
   font-size: 0.95rem;
   cursor: pointer;
   padding: 0.25rem 0;
@@ -215,18 +270,19 @@ body {
 }
 .btn-back:hover {
   text-decoration: underline;
+  color: var(--color-link-hover);
 }
 
 .progress-bar {
   width: 100%;
   height: 6px;
-  background: var(--color-border-light);
+  background: var(--uj-gray-line);
   border-radius: 3px;
   overflow: hidden;
 }
 .progress-fill {
   height: 100%;
-  background: var(--color-primary);
+  background: var(--color-action);
   transition: width 0.3s ease;
   border-radius: 3px;
   width: 16.67%;
@@ -239,7 +295,7 @@ body {
 }
 .section-tab {
   background: var(--color-bg);
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--uj-gray-line);
   border-radius: var(--radius-sm);
   padding: 0.3rem 0.6rem;
   font-size: 0.8rem;
@@ -249,13 +305,13 @@ body {
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .section-tab:hover {
-  background: var(--color-border-light);
+  background: var(--uj-charcoal-tint);
   color: var(--color-text);
 }
 .section-tab.active {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: white;
-  border-color: var(--color-primary);
+  border-color: var(--color-action);
 }
 .section-tab.visited {
   color: var(--color-text);
@@ -282,6 +338,7 @@ body {
 .form-section legend {
   font-size: 1.3rem;
   font-weight: 700;
+  color: var(--uj-charcoal);
   margin-bottom: 0.5rem;
   width: 100%;
 }
@@ -294,12 +351,12 @@ body {
 }
 
 .section-tip {
-  background: var(--color-warning-light);
-  border: 1px solid var(--color-warning-border);
+  background: var(--color-highlight-light);
+  border-left: 4px solid var(--color-highlight-border);
   border-radius: var(--radius-sm);
   padding: 0.5rem 0.75rem;
   font-size: 0.85rem;
-  color: var(--color-warning);
+  color: var(--uj-charcoal);
   margin-bottom: 1rem;
 }
 
@@ -342,7 +399,7 @@ select {
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--color-input-focus);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: var(--shadow-focus);
 }
 
 textarea {
@@ -361,10 +418,11 @@ textarea {
 
 .subsection-title {
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--uj-charcoal);
   margin: 1.25rem 0 0.5rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--uj-gray-line);
 }
 .subsection-title:first-of-type {
   border-top: none;
@@ -379,8 +437,8 @@ textarea {
 
 .repeatable-item {
   background: var(--color-bg);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--uj-gray-line);
+  border-radius: var(--radius);
   padding: 1rem;
   margin-bottom: 0.75rem;
   position: relative;
@@ -407,17 +465,47 @@ textarea {
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-sm);
   padding: 0.5rem 1rem;
-  color: var(--color-primary);
+  color: var(--color-action);
   cursor: pointer;
   font-size: 0.9rem;
   font-family: inherit;
+  font-weight: 600;
   width: 100%;
   text-align: center;
   margin-bottom: 1rem;
   transition: background 0.15s;
 }
 .btn-add-item:hover {
-  background: rgba(37, 99, 235, 0.05);
+  background: var(--uj-teal-tint);
+}
+
+/* ===== Save Panel ===== */
+.save-panel {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0.85rem 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--uj-gray-line);
+  border-radius: var(--radius-lg);
+}
+.save-filename-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.4rem;
+}
+.save-panel-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.save-filename-input {
+  flex: 1;
+}
+.save-status {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  min-height: 1.2em;
 }
 
 /* ===== Nav Buttons ===== */
@@ -434,15 +522,19 @@ textarea {
   padding: 0.65rem 1.5rem;
   font-size: 1rem;
   font-family: inherit;
-  font-weight: 600;
-  border: none;
-  border-radius: var(--radius-sm);
+  font-weight: 700;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
   cursor: pointer;
-  transition: background 0.15s, opacity 0.15s;
+  transition: background 0.15s, opacity 0.15s, border-color 0.15s;
 }
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 .btn-primary {
   background: var(--color-primary);
@@ -457,19 +549,19 @@ textarea {
   border: 1px solid var(--color-border);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: var(--color-border-light);
+  background: var(--uj-charcoal-tint);
 }
 .btn-save {
   background: var(--color-surface);
-  color: var(--color-success);
-  border: 1px solid var(--color-success);
+  color: var(--color-action);
+  border: 1px solid var(--color-action);
 }
 .btn-save:hover:not(:disabled) {
-  background: #ecfdf5;
+  background: var(--uj-teal-tint);
 }
 .btn-save.saved {
-  background: #ecfdf5;
-  color: var(--color-success);
+  background: var(--uj-teal-tint);
+  color: var(--color-action-dark);
 }
 .btn-danger {
   background: var(--color-danger-light);
@@ -477,7 +569,7 @@ textarea {
   border: 1px solid var(--color-danger-border);
 }
 .btn-danger:hover:not(:disabled) {
-  background: #fee2e2;
+  background: #F5DCD1;
 }
 
 /* ===== Output Screen ===== */
@@ -488,6 +580,7 @@ textarea {
 }
 .output-header h1 {
   font-size: 1.5rem;
+  color: var(--color-primary);
 }
 
 .output-actions {
@@ -500,7 +593,16 @@ textarea {
 }
 .output-actions.bottom {
   padding-top: 1rem;
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--uj-gray-line);
+}
+
+.output-note {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 1.5rem 1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  font-style: italic;
 }
 
 .passport-preview {
@@ -513,14 +615,18 @@ textarea {
 .passport-doc {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   padding: 2rem;
   box-shadow: var(--shadow);
+  color: var(--uj-charcoal);
 }
 
 .passport-doc h1 {
-  font-size: 1.5rem;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--uj-charcoal);
   margin-bottom: 0.25rem;
+  line-height: 1.15;
 }
 .passport-doc .passport-meta {
   color: var(--color-text-muted);
@@ -529,8 +635,9 @@ textarea {
 }
 
 .passport-doc h2 {
-  font-size: 1.15rem;
-  border-bottom: 2px solid var(--color-text);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--uj-charcoal);
   padding-bottom: 0.25rem;
   margin: 1.5rem 0 0.75rem;
 }
@@ -538,14 +645,15 @@ textarea {
   margin-top: 0.5rem;
 }
 .passport-doc h2.safety-heading {
+  font-size: 1.35rem;
   color: var(--color-danger);
-  border-bottom-color: var(--color-danger);
+  letter-spacing: 0.02em;
 }
 
 .passport-doc .safety-box {
   background: var(--color-danger-light);
   border: 2px solid var(--color-danger-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   padding: 0.75rem 1rem;
   margin-bottom: 0.5rem;
 }
@@ -556,8 +664,9 @@ textarea {
 
 .passport-doc h3 {
   font-size: 0.95rem;
+  font-weight: 700;
   margin: 1rem 0 0.25rem;
-  color: var(--color-text-muted);
+  color: var(--uj-charcoal);
 }
 
 .passport-doc p,
@@ -571,8 +680,8 @@ textarea {
 }
 
 .passport-doc .one-key-box {
-  background: var(--color-warning-light);
-  border: 2px solid var(--color-warning-border);
+  background: var(--color-highlight-light);
+  border-left: 4px solid var(--color-highlight-border);
   border-radius: var(--radius-sm);
   padding: 0.75rem 1rem;
   margin-top: 0.5rem;
@@ -587,19 +696,40 @@ textarea {
 .passport-doc .contacts-table td {
   text-align: left;
   padding: 0.4rem 0.6rem;
-  border-bottom: 1px solid var(--color-border-light);
+  border-bottom: 1px dashed var(--uj-gray-line);
 }
 .passport-doc .contacts-table th {
-  font-weight: 600;
-  background: var(--color-bg);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--uj-charcoal);
+  background: var(--uj-paper);
+  border-bottom: 2px solid var(--uj-teal);
 }
 
 .passport-doc .passport-footer {
   margin-top: 1.5rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--uj-gray-line);
   font-size: 0.85rem;
   color: var(--color-text-muted);
+}
+.passport-doc .passport-footer p {
+  line-height: 1.3;
+  margin: 0;
+}
+.passport-doc .passport-footer .footer-credit {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+.passport-doc .passport-footer .footer-logo {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 
 .output-footer {
@@ -611,7 +741,12 @@ textarea {
   color: var(--color-text-muted);
 }
 .output-footer a {
-  color: var(--color-primary);
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.output-footer a:hover {
+  color: var(--color-link-hover);
 }
 
 /* ===== Validation ===== */
@@ -636,6 +771,9 @@ textarea {
     flex-direction: column;
     align-items: center;
   }
+  .save-panel-row {
+    flex-direction: column;
+  }
   .landing-header h1 {
     font-size: 1.5rem;
   }
@@ -646,6 +784,14 @@ textarea {
 
 /* ===== Print Styles ===== */
 @media print {
+  @page {
+    margin: 0.75in;
+  }
+  html {
+    font-size: 100%;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
   body {
     background: white;
   }
@@ -655,13 +801,20 @@ textarea {
   .output-header,
   .output-actions,
   .output-footer,
+  .output-note,
   .btn-back {
     display: none !important;
   }
   .passport-preview {
+    max-width: none;
     padding: 0;
   }
+  .passport-doc,
+  .passport-doc * {
+    font-family: var(--font-sans) !important;
+  }
   .passport-doc {
+    max-width: none;
     border: none;
     box-shadow: none;
     padding: 0;
@@ -673,5 +826,14 @@ textarea {
   .passport-doc .safety-box,
   .passport-doc .one-key-box {
     break-inside: avoid;
+  }
+  /* Keep each section (heading + its content) together; if a section doesn't
+     fit in the remaining space on a page, push the whole thing to the next
+     page instead of splitting it (e.g. a contacts table) mid-section. If a
+     section is taller than a full page, this is ignored and it flows/breaks
+     normally, so short sections never get forced onto their own page. */
+  .passport-doc .passport-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

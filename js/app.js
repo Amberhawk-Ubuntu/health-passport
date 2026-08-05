@@ -111,22 +111,54 @@
 
   // ===== Save / Load =====
   const btnSaveProgress = document.getElementById('btn-save-progress');
+  const btnSaveAsNew = document.getElementById('btn-save-as-new');
   const btnLoadFile = document.getElementById('btn-load-file');
   const autosaveBanner = document.getElementById('autosave-banner');
+  const saveFilenameInput = document.getElementById('save-filename');
+  const saveStatus = document.getElementById('save-status');
 
-  btnSaveProgress.addEventListener('click', () => {
-    SaveLoad.exportToFile();
+  function updateSaveStatus(result) {
+    if (!result || !result.ok) return;
+    saveStatus.textContent = result.fallback
+      ? `Downloaded as "${result.fileName}". Your browser can't save in place, so each Save downloads a new copy -- use "Save As New File" for a second person's passport.`
+      : `Saved to "${result.fileName}".`;
+  }
+
+  async function handleSave(forceNew) {
+    if (forceNew) {
+      SaveLoad.fileHandle = null;
+      SaveLoad.currentFileName = null;
+    }
+    const typedName = saveFilenameInput.value.trim();
+    let result;
+    try {
+      result = await SaveLoad.saveToFile({ filename: typedName, forceNew });
+    } catch (err) {
+      alert('Could not save file: ' + err.message);
+      return;
+    }
+    if (!result || result.cancelled) return;
+
+    saveFilenameInput.value = result.fileName.replace(/\.json$/i, '');
+    updateSaveStatus(result);
     btnSaveProgress.textContent = 'Saved!';
     btnSaveProgress.classList.add('saved');
     setTimeout(() => {
-      btnSaveProgress.textContent = 'Save Progress';
+      btnSaveProgress.textContent = 'Save';
       btnSaveProgress.classList.remove('saved');
     }, 2000);
-  });
+  }
+
+  btnSaveProgress.addEventListener('click', () => handleSave(false));
+  btnSaveAsNew.addEventListener('click', () => handleSave(true));
 
   btnLoadFile.addEventListener('click', async () => {
     const ok = await SaveLoad.importFromFile();
     if (ok) {
+      if (SaveLoad.currentFileName) {
+        saveFilenameInput.value = SaveLoad.currentFileName.replace(/\.json$/i, '');
+        saveStatus.textContent = `Loaded from "${SaveLoad.currentFileName}". Saving will update this file.`;
+      }
       showScreen('form');
       currentSection = 0;
       updateSection();
@@ -147,6 +179,17 @@
   document.getElementById('btn-dismiss-autosave').addEventListener('click', () => {
     SaveLoad.clearAutoSave();
     autosaveBanner.style.display = 'none';
+  });
+
+  // Suggest a save file name from the patient's name, but only while the user
+  // hasn't typed one in themselves (and hasn't already saved/loaded a real file).
+  const patientNameInput = document.getElementById('patient-name');
+  patientNameInput.addEventListener('input', () => {
+    if (SaveLoad.currentFileName) return;
+    if (saveFilenameInput.value.trim()) return;
+    if (patientNameInput.value.trim()) {
+      saveFilenameInput.value = patientNameInput.value.trim();
+    }
   });
 
   // Auto-save on field changes (debounced)
