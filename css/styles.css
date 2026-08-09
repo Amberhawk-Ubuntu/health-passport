@@ -328,6 +328,31 @@ body {
   border-radius: var(--radius-sm);
   vertical-align: middle;
 }
+.picker-required {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: white;
+  background: var(--color-primary);
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+.picker-item-required {
+  cursor: default;
+  border-color: var(--uj-mid-orange);
+}
+.picker-item input[type="checkbox"]:disabled {
+  cursor: default;
+}
+/* Disabled+checked renders with very low contrast in some browsers --
+   force full opacity so "Required" doesn't read as unchecked/optional. */
+.picker-item-required input[type="checkbox"]:disabled {
+  opacity: 1;
+}
 
 .picker-nav {
   max-width: var(--max-width);
@@ -427,6 +452,10 @@ body {
   position: sticky;
   top: 1rem;
   align-self: flex-start;
+  /* Independent scroll: a tall outline scrolls within the sidebar instead of
+     riding along with (and getting reset by) the main page scroll. */
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
 }
 .sidebar-toggle {
   display: none;
@@ -444,7 +473,25 @@ body {
   margin-bottom: 0.5rem;
 }
 .sidebar-chapter {
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
+}
+.sidebar-chapter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0.2rem 0.6rem;
+  margin-bottom: 0.15rem;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.sidebar-chapter-header:hover {
+  background: var(--uj-charcoal-tint);
 }
 .sidebar-chapter-title {
   font-size: 0.72rem;
@@ -452,8 +499,16 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--color-text-muted);
-  padding: 0.2rem 0.6rem;
-  margin-bottom: 0.15rem;
+}
+.sidebar-chapter-toggle {
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text-muted);
+}
+.sidebar-chapter.collapsed .sidebar-chapter-sections {
+  display: none;
 }
 .sidebar-section-link {
   display: block;
@@ -480,9 +535,6 @@ body {
   border-left-color: var(--color-action);
   font-weight: 700;
 }
-.sidebar-section-link.visited {
-  color: var(--color-text);
-}
 
 @media (max-width: 860px) {
   .form-body {
@@ -491,6 +543,8 @@ body {
   .section-sidebar {
     width: 100%;
     position: static;
+    max-height: none;
+    overflow-y: visible;
   }
   .sidebar-toggle {
     display: block;
@@ -505,6 +559,8 @@ body {
     border-radius: var(--radius);
     padding: 0.75rem;
     margin-bottom: 1rem;
+    max-height: 60vh;
+    overflow-y: auto;
   }
 }
 
@@ -849,6 +905,17 @@ textarea {
 .passport-doc h2:first-of-type {
   margin-top: 0.5rem;
 }
+
+.passport-doc .quick-reference-page {
+  border: 1px dashed var(--uj-mid-orange);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+  background: var(--uj-paper);
+}
+.passport-doc .quick-reference-page h2:first-of-type {
+  margin-top: 0;
+}
 .passport-doc h2.safety-heading {
   font-size: 1.35rem;
   color: var(--color-danger);
@@ -1040,5 +1107,15 @@ textarea {
   .passport-doc .passport-section {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+  /* The quick-reference page stands in for a table of contents -- always
+     start the full detail document on its own page after it. */
+  .passport-doc .quick-reference-page {
+    border: none;
+    background: none;
+    padding: 0;
+    margin-bottom: 0;
+    page-break-after: always;
+    break-after: page;
   }
 }

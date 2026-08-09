@@ -58,7 +58,7 @@
           <ul>
             <li>Everything in Emergency, plus:</li>
             <li>Pain Processing &amp; Management</li>
-            <li>Sensory &amp; Communication Needs</li>
+            <li>Communication Needs</li>
             <li>Understanding &amp; Approaching Care</li>
             <li>And more...</li>
           </ul>
@@ -75,11 +75,39 @@
         <p class="picker-intro">Not every section applies to everyone. Check the ones that fit your loved one &mdash;
           you can always come back and change this later. A few are pre-checked because they help staff with almost
           everyone; uncheck any that don't apply.</p>
+        <p class="picker-intro">Where you can, write the details in the first person &mdash; "I need...", "I
+          experience..." &mdash; even though you're filling this out on their behalf. It helps staff hear it as
+          coming directly from your loved one, not just a description of them. The examples in each field model
+          this.</p>
       </header>
 
       <form id="picker-form">
         <div class="picker-chapter">
+          <h2>Basics</h2>
+          <label class="picker-item picker-item-required">
+            <input type="checkbox" data-section-key="patient-info" checked disabled>
+            <span class="picker-item-title">Patient Information <span class="picker-required">Required</span></span>
+            <span class="picker-item-desc">Basic identifying information for the passport cover.</span>
+          </label>
+          <label class="picker-item">
+            <input type="checkbox" data-section-key="safety" checked>
+            <span class="picker-item-title">Critical Safety Information <span class="picker-recommended">Recommended</span></span>
+            <span class="picker-item-desc">Anything that could cause immediate harm if missed.</span>
+          </label>
+        </div>
+
+        <div class="picker-chapter">
           <h2>Medical</h2>
+          <label class="picker-item">
+            <input type="checkbox" data-section-key="medications" checked>
+            <span class="picker-item-title">Current Medications <span class="picker-recommended">Recommended</span></span>
+            <span class="picker-item-desc">Quick reference for staff, especially during facility transitions.</span>
+          </label>
+          <label class="picker-item">
+            <input type="checkbox" data-section-key="allergies" checked>
+            <span class="picker-item-title">Known Allergies <span class="picker-recommended">Recommended</span></span>
+            <span class="picker-item-desc">Each allergy with the specific reaction type.</span>
+          </label>
           <label class="picker-item">
             <input type="checkbox" data-section-key="blood-draws" checked>
             <span class="picker-item-title">Blood Draws &amp; IV Placement</span>
@@ -90,29 +118,29 @@
             <span class="picker-item-title">Medical Conditions</span>
             <span class="picker-item-desc">Conditions affecting current care, imaging, or positioning.</span>
           </label>
+          <label class="picker-item">
+            <input type="checkbox" data-section-key="surgical-history">
+            <span class="picker-item-title">Surgical History</span>
+            <span class="picker-item-desc">Surgeries or implants with ongoing implications for current care.</span>
+          </label>
+          <label class="picker-item">
+            <input type="checkbox" data-section-key="vision-hearing-details">
+            <span class="picker-item-title">Vision/Hearing Details</span>
+            <span class="picker-item-desc">Conditions that change how an exam should be interpreted.</span>
+          </label>
         </div>
 
         <div class="picker-chapter">
           <h2>Pain &amp; Sensory</h2>
           <label class="picker-item">
             <input type="checkbox" data-section-key="pain-processing" checked>
-            <span class="picker-item-title">Pain Processing</span>
-            <span class="picker-item-desc">How pain is experienced and expressed, especially if it presents atypically.</span>
-          </label>
-          <label class="picker-item">
-            <input type="checkbox" data-section-key="pain-management" checked>
-            <span class="picker-item-title">Pain Management</span>
-            <span class="picker-item-desc">Signs to watch for and specific interventions that help.</span>
+            <span class="picker-item-title">Pain Processing &amp; Management</span>
+            <span class="picker-item-desc">How pain is experienced and expressed, especially if it presents atypically, plus signs to watch for and interventions that help.</span>
           </label>
           <label class="picker-item">
             <input type="checkbox" data-section-key="mcs">
             <span class="picker-item-title">Multiple Chemical Sensitivity</span>
             <span class="picker-item-desc">Fragrances, cleaning products, or other chemicals that cause reactions.</span>
-          </label>
-          <label class="picker-item">
-            <input type="checkbox" data-section-key="sensory-environmental" checked>
-            <span class="picker-item-title">Sensory &amp; Environmental Needs</span>
-            <span class="picker-item-desc">Light, sound, and touch sensitivities, self-regulation needs, and what overwhelm looks like.</span>
           </label>
         </div>
 
@@ -121,7 +149,7 @@
           <label class="picker-item">
             <input type="checkbox" data-section-key="communication" checked>
             <span class="picker-item-title">Communication <span class="picker-recommended">Recommended</span></span>
-            <span class="picker-item-desc">How your loved one communicates and how staff can communicate effectively with them.</span>
+            <span class="picker-item-desc">Communication style and needs, and how staff can communicate effectively.</span>
           </label>
           <label class="picker-item">
             <input type="checkbox" data-section-key="notes-care-team" checked>
@@ -130,12 +158,12 @@
           </label>
           <label class="picker-item">
             <input type="checkbox" data-section-key="who-they-are" checked>
-            <span class="picker-item-title">Who They Are <span class="picker-recommended">Recommended</span></span>
-            <span class="picker-item-desc">Helps staff see them as a whole person and understand how to gain cooperation.</span>
+            <span class="picker-item-title">Who I Am <span class="picker-recommended">Recommended</span></span>
+            <span class="picker-item-desc">Helps staff see the whole person and understand how to gain cooperation.</span>
           </label>
           <label class="picker-item">
             <input type="checkbox" data-section-key="topics-engage">
-            <span class="picker-item-title">Topics That Engage Them</span>
+            <span class="picker-item-title">Topics That Engage Me</span>
             <span class="picker-item-desc">Conversation entry points that help during difficult moments.</span>
           </label>
         </div>
@@ -148,33 +176,33 @@
             <span class="picker-item-desc">Texture needs, dental considerations, and current eating challenges.</span>
           </label>
           <label class="picker-item">
-            <input type="checkbox" data-section-key="hearing-engagement">
-            <span class="picker-item-title">Hearing &amp; Engagement</span>
-            <span class="picker-item-desc">Assistive devices to manage and what brings comfort or engagement.</span>
-          </label>
-        </div>
-
-        <div class="picker-chapter">
-          <h2>Additional Sections</h2>
-          <label class="picker-item">
-            <input type="checkbox" data-section-key="surgical-history">
-            <span class="picker-item-title">Surgical History</span>
-            <span class="picker-item-desc">Surgeries or implants with ongoing implications for current care.</span>
-          </label>
-          <label class="picker-item">
-            <input type="checkbox" data-section-key="vision-hearing-details">
-            <span class="picker-item-title">Vision/Hearing Details</span>
-            <span class="picker-item-desc">Conditions that change how an exam should be interpreted.</span>
-          </label>
-          <label class="picker-item">
             <input type="checkbox" data-section-key="safe-food-choices">
             <span class="picker-item-title">Safe Food Choices</span>
             <span class="picker-item-desc">Explicit will-eat/won't-eat lists for very restricted diets.</span>
           </label>
           <label class="picker-item">
+            <input type="checkbox" data-section-key="hearing-engagement">
+            <span class="picker-item-title">Hearing &amp; Engagement</span>
+            <span class="picker-item-desc">Assistive devices to manage and what brings comfort or engagement.</span>
+          </label>
+          <label class="picker-item">
             <input type="checkbox" data-section-key="mobility-devices">
             <span class="picker-item-title">Mobility &amp; Assistive Devices</span>
             <span class="picker-item-desc">Walkers, wheelchairs, fall risk, and transfer protocols.</span>
+          </label>
+        </div>
+
+        <div class="picker-chapter">
+          <h2>Contacts</h2>
+          <label class="picker-item">
+            <input type="checkbox" data-section-key="contacts" checked>
+            <span class="picker-item-title">Important Contacts <span class="picker-recommended">Recommended</span></span>
+            <span class="picker-item-desc">Who staff should call - primary caregiver, alternate, key doctors.</span>
+          </label>
+          <label class="picker-item">
+            <input type="checkbox" data-section-key="passport-details">
+            <span class="picker-item-title">Passport Details</span>
+            <span class="picker-item-desc">Who prepared this passport.</span>
           </label>
         </div>
       </form>
@@ -210,7 +238,7 @@
       <div class="form-body-main">
       <form id="passport-form" novalidate>
         <!-- Section 0: Patient Info (always first) -->
-        <fieldset class="form-section active" data-section="0" data-pathway="both" data-chapter="basics">
+        <fieldset class="form-section active" data-section="0" data-pathway="both" data-chapter="basics" data-required="true">
           <legend>Patient Information</legend>
           <p class="section-help">Basic identifying information for the passport cover.</p>
 
@@ -248,7 +276,7 @@
         </fieldset>
 
         <!-- Section 1: Critical Safety Information -->
-        <fieldset class="form-section" data-section="1" data-pathway="both" data-chapter="basics">
+        <fieldset class="form-section" data-section="1" data-pathway="both" data-chapter="basics" data-section-key="safety">
           <legend>&#9888; Critical Safety Information</legend>
           <p class="section-help">Include anything that could cause <strong>immediate harm</strong> if missed. Use the format: <em>DO NOT [action] - [location/situation] due to [condition]. [Brief explanation of danger].</em></p>
           <p class="section-tip">Ask yourself: "If a night shift nurse misses this, could my loved one be seriously harmed?"</p>
@@ -307,7 +335,7 @@
         </fieldset>
 
         <!-- Section 2: Current Medications -->
-        <fieldset class="form-section" data-section="2" data-pathway="both" data-chapter="medical">
+        <fieldset class="form-section" data-section="2" data-pathway="both" data-chapter="medical" data-section-key="medications">
           <legend>Current Medications</legend>
           <p class="section-help">Quick reference for medical staff, especially during facility transitions. Include dose, frequency, and prescriber if known. Group by purpose if possible.</p>
           <p class="section-tip">Include over-the-counter medications, supplements, vitamins, and herbal remedies taken regularly.</p>
@@ -352,7 +380,7 @@
         </fieldset>
 
         <!-- Section 3: Known Allergies -->
-        <fieldset class="form-section" data-section="3" data-pathway="both" data-chapter="medical">
+        <fieldset class="form-section" data-section="3" data-pathway="both" data-chapter="medical" data-section-key="allergies">
           <legend>Known Allergies</legend>
           <p class="section-help">List each allergy with the specific reaction type. Include clarifications for unusual situations (e.g., "can eat eggs but not egg-based vaccines").</p>
 
@@ -414,37 +442,63 @@
           <button type="button" class="btn-add-item" data-target="condition-items" data-type="condition">+ Add Another Condition</button>
         </fieldset>
 
-        <!-- Comprehensive: Pain Processing -->
+        <!-- Comprehensive: Surgical History (optional, grouped with Medical) -->
+        <fieldset class="form-section" data-pathway="comprehensive" data-section-key="surgical-history" data-chapter="medical">
+          <legend>Surgical History</legend>
+          <p class="section-help">Document surgeries with ongoing implications for current care - implants that affect imaging, anesthesia complications, or restrictions from past surgeries.</p>
+
+          <div id="surgical-history-items" class="repeatable-group">
+            <div class="repeatable-item" data-index="0">
+              <div class="field-group">
+                <label>Surgery / Implant #1</label>
+                <textarea name="surgicalHistoryItems[]" rows="2" placeholder="e.g., Cardiac pacemaker 2020 - no MRI, notify all imaging"></textarea>
+              </div>
+              <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
+            </div>
+          </div>
+          <button type="button" class="btn-add-item" data-target="surgical-history-items" data-type="generic" data-name="surgicalHistoryItems[]" data-label="Surgery / Implant" data-placeholder="e.g., Difficult intubation - requires experienced anesthesiologist">+ Add Another</button>
+        </fieldset>
+
+        <!-- Comprehensive: Vision/Hearing Details (optional, grouped with Medical) -->
+        <fieldset class="form-section" data-pathway="comprehensive" data-section-key="vision-hearing-details" data-chapter="medical">
+          <legend>Vision/Hearing Details</legend>
+          <p class="section-help">Conditions that change how an exam should be interpreted - baseline differences that might otherwise be mistaken for an acute change. (Functional hearing/vision loss affecting daily interaction belongs in Communication or Hearing &amp; Engagement instead.)</p>
+
+          <div class="field-group">
+            <label for="vision-hearing-details-text">Conditions affecting exam / assessment baseline</label>
+            <textarea id="vision-hearing-details-text" name="visionHearingDetails" rows="3" placeholder="e.g., Cataracts in both eyes - pupil response may be sluggish, this is baseline not a neuro change. Prosthetic right eye - check left pupil only for neuro assessment."></textarea>
+          </div>
+        </fieldset>
+
+        <!-- Comprehensive: Pain Processing & Management (merged: one section, two parts) -->
         <fieldset class="form-section" data-pathway="comprehensive" data-section-key="pain-processing" data-chapter="pain-sensory">
-          <legend>Pain Processing</legend>
-          <p class="section-help">Explain how your loved one experiences and expresses pain so staff can recognize and address it - especially if chronic pain, neurodivergence, or sensory processing make it present atypically.</p>
+          <legend>Pain Processing &amp; Management</legend>
+          <p class="section-help">How pain is experienced and expressed, and what staff should do about it - especially if chronic pain, neurodivergence, or sensory processing make it present atypically.</p>
+
+          <h3 class="subsection-title">How Pain Presents</h3>
 
           <div id="pain-processing-items" class="repeatable-group">
             <div class="repeatable-item" data-index="0">
               <div class="field-group">
                 <label>Pain Processing Note #1</label>
-                <textarea name="painProcessingItems[]" rows="2" placeholder="e.g., Chronic pain means nervous system is always in fight-or-flight - pain at ANY level can trigger a crisis response, not just 8-10 on the pain scale"></textarea>
+                <textarea name="painProcessingItems[]" rows="2" placeholder="e.g., My chronic pain means my nervous system is always in fight-or-flight - pain at ANY level can trigger a crisis response for me, not just 8-10 on the pain scale"></textarea>
               </div>
               <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
             </div>
           </div>
-          <button type="button" class="btn-add-item" data-target="pain-processing-items" data-type="generic" data-name="painProcessingItems[]" data-label="Pain Processing Note" data-placeholder="e.g., Standard pain scales don't work - focus on behavior changes, not number ratings">+ Add Another Note</button>
+          <button type="button" class="btn-add-item" data-target="pain-processing-items" data-type="generic" data-name="painProcessingItems[]" data-label="Pain Processing Note" data-placeholder="e.g., Standard pain scales don't work for me - focus on my behavior changes, not number ratings">+ Add Another Note</button>
 
           <div class="field-group">
-            <label for="pain-neurodivergence">Neurodivergence / nervous system context</label>
-            <textarea id="pain-neurodivergence" name="painNeurodivergence" rows="2" placeholder="e.g., Autistic with chronic pain - sensory input (loud noises, bright lights, strong fragrances) registers as physical pain, not just discomfort"></textarea>
+            <label for="pain-neurodivergence">Neurodivergence, sensory processing, &amp; nervous system context</label>
+            <textarea id="pain-neurodivergence" name="painNeurodivergence" rows="3" placeholder="e.g., I'm autistic with chronic pain - light, sound, touch, and other sensory input can register as physical pain or overwhelm for me, not just discomfort. I need to rock or fidget to stay regulated - this is self-soothing, not agitation."></textarea>
           </div>
 
           <div class="field-group">
-            <label for="pain-medication-notes">How pain medication works for them (if different than typical)</label>
-            <textarea id="pain-medication-notes" name="painMedicationNotes" rows="2" placeholder="e.g., Metabolizes pain medication faster than typical - standard dosing intervals may not last as long"></textarea>
+            <label for="pain-medication-notes">How pain medication works for me (if different than typical)</label>
+            <textarea id="pain-medication-notes" name="painMedicationNotes" rows="2" placeholder="e.g., I metabolize pain medication faster than typical - standard dosing intervals may not last as long for me"></textarea>
           </div>
-        </fieldset>
 
-        <!-- Comprehensive: Pain Management -->
-        <fieldset class="form-section" data-pathway="comprehensive" data-section-key="pain-management" data-chapter="pain-sensory">
-          <legend>Pain Management - Practical Guidance</legend>
-          <p class="section-help">Give staff specific tools to recognize and address pain effectively - signs to watch for, interventions that work, and critical protocols like checking in after repositioning.</p>
+          <h3 class="subsection-title">What To Do</h3>
 
           <div id="pain-signs-items" class="repeatable-group">
             <div class="repeatable-item" data-index="0">
@@ -469,17 +523,17 @@
 
           <div class="field-group">
             <label for="pain-comfort-items">Comfort items that serve a medical purpose</label>
-            <textarea id="pain-comfort-items" name="painComfortItems" rows="2" placeholder="e.g., Heating pad: this is a pain management tool, not simply a comfort item. Please respect this as part of their pain management strategy."></textarea>
+            <textarea id="pain-comfort-items" name="painComfortItems" rows="2" placeholder="e.g., Heating pad: this is a pain management tool, not simply a comfort item. Please respect this as part of my pain management strategy."></textarea>
           </div>
 
           <div class="field-group">
             <label for="pain-repositioning-protocol">After repositioning or adding supports</label>
-            <textarea id="pain-repositioning-protocol" name="painRepositioningProtocol" rows="3" placeholder="e.g., Stay with them for 3-5 minutes and watch their face. Ask &quot;Is this okay?&quot; and give time to answer. What seems like it should help may be pressing on a painful area - if you're not certain it's helping, remove it and try something else. Silence does not mean comfort."></textarea>
+            <textarea id="pain-repositioning-protocol" name="painRepositioningProtocol" rows="3" placeholder="e.g., Stay with me for 3-5 minutes and watch my face. Ask &quot;Is this okay?&quot; and give me time to answer. What seems like it should help may be pressing on a painful area - if you're not certain it's helping, remove it and try something else. Silence does not mean comfort."></textarea>
           </div>
 
           <div class="field-group">
             <label for="pain-key-insight">Key insight</label>
-            <textarea id="pain-key-insight" name="painKeyInsight" rows="2" placeholder="e.g., Proactive pain management prevents escalation. Don't wait for them to ask - watch for behavioral changes and offer interventions."></textarea>
+            <textarea id="pain-key-insight" name="painKeyInsight" rows="2" placeholder="e.g., Proactive pain management prevents escalation. Don't wait for me to ask - watch for behavioral changes and offer interventions."></textarea>
           </div>
         </fieldset>
 
@@ -522,105 +576,42 @@
           </div>
         </fieldset>
 
-        <!-- Comprehensive: Sensory & Environmental Needs -->
-        <fieldset class="form-section" data-pathway="comprehensive" data-section-key="sensory-environmental" data-chapter="pain-sensory">
-          <legend>Sensory &amp; Environmental Needs</legend>
-          <p class="section-help">Sensory processing differences can be mistaken for behavioral problems. Help staff create an environment that reduces overwhelm and recognize what overload looks like before it escalates.</p>
-
-          <div class="field-group">
-            <label for="sensory-light">Light sensitivity</label>
-            <textarea id="sensory-light" name="sensoryLight" rows="2" placeholder="e.g., Fluorescent lights are painful - dim lights or allow sunglasses/hat brim if possible"></textarea>
-          </div>
-
-          <div class="field-group">
-            <label for="sensory-sound">Sound sensitivity</label>
-            <textarea id="sensory-sound" name="sensorySound" rows="2" placeholder="e.g., Monitor alarms and loud voices are overwhelming - lower volume where safe, warn before loud equipment"></textarea>
-          </div>
-
-          <div class="field-group">
-            <label for="sensory-touch">Touch / texture sensitivity</label>
-            <textarea id="sensory-touch" name="sensoryTouch" rows="2" placeholder="e.g., Certain fabrics or tape adhesive cause distress - ask before applying, offer alternatives when possible"></textarea>
-          </div>
-
-          <div class="field-group">
-            <label for="sensory-movement">Movement / self-regulation needs</label>
-            <textarea id="sensory-movement" name="sensoryMovement" rows="2" placeholder="e.g., Needs to rock, pace, or fidget to stay regulated - this is self-soothing, not agitation. Restricting it can escalate distress."></textarea>
-          </div>
-
-          <div id="sensory-overwhelm-items" class="repeatable-group">
-            <div class="repeatable-item" data-index="0">
-              <div class="field-group">
-                <label>Sign of Overwhelm #1</label>
-                <textarea name="sensoryOverwhelmItems[]" rows="2" placeholder="e.g., Goes quiet and still, covers ears, repetitive movements increase"></textarea>
-              </div>
-              <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
-            </div>
-          </div>
-          <button type="button" class="btn-add-item" data-target="sensory-overwhelm-items" data-type="generic" data-name="sensoryOverwhelmItems[]" data-label="Sign of Overwhelm" data-placeholder="e.g., Becomes rigid or freezes - this is shutdown, not defiance">+ Add Another Sign</button>
-
-          <div class="field-group">
-            <label for="sensory-what-helps">What helps during overwhelm</label>
-            <textarea id="sensory-what-helps" name="sensoryWhatHelps" rows="2" placeholder="e.g., Reduce noise and lights, give space, don't force eye contact or conversation, allow stimming"></textarea>
-          </div>
-
-          <div class="field-group">
-            <label for="sensory-what-worsens">What makes it worse</label>
-            <textarea id="sensory-what-worsens" name="sensoryWhatWorsens" rows="2" placeholder="e.g., Crowding, multiple people talking at once, forced eye contact, physical restraint unless truly necessary for safety"></textarea>
-          </div>
-
-          <div class="field-group">
-            <label>
-              <input type="checkbox" name="noSensoryNeeds" id="no-sensory-needs">
-              No specific sensory or environmental needs
-            </label>
-          </div>
-        </fieldset>
-
-        <!-- Comprehensive: Communication -->
+        <!-- Comprehensive: Communication (3 parts: how I communicate, if I'm nonspeaking, how to talk with me) -->
         <fieldset class="form-section" data-pathway="comprehensive" data-section-key="communication" data-chapter="communication-identity">
           <legend>Communication</legend>
-          <p class="section-help">Help staff understand how your loved one communicates and how to communicate effectively with them - not just that communication is "different."</p>
+          <p class="section-help">Help staff understand how communication works and how to communicate effectively - not just that it's "different."</p>
+
+          <h3 class="subsection-title">How I Communicate</h3>
 
           <div class="field-group">
-            <label for="comm-abilities">Current communication abilities &amp; how they vary</label>
-            <textarea id="comm-abilities" name="commAbilities" rows="2" placeholder="e.g., Non-speaking but understands everything - uses a communication device. Abilities vary with energy, time of day, and stress."></textarea>
+            <label for="comm-abilities">Current abilities, and what varies</label>
+            <textarea id="comm-abilities" name="commAbilities" rows="3" placeholder="e.g., I'm non-speaking but understand everything - I use a communication device. My abilities vary with energy, time of day, and stress - under pain or sensory overload I may go nonverbal even though I'm normally verbal. This is not refusal, it's a stress response - allow me time, don't demand a verbal answer."></textarea>
           </div>
 
           <div class="field-group">
-            <label for="comm-under-stress">Communication changes under stress</label>
-            <textarea id="comm-under-stress" name="commUnderStress" rows="2" placeholder="e.g., Normally verbal but may go nonverbal under pain or sensory overload - this is not refusal, it's a stress response. Allow time, don't demand a verbal answer."></textarea>
+            <label for="comm-not-assume">What NOT to assume about me</label>
+            <textarea id="comm-not-assume" name="commNotAssume" rows="2" placeholder="e.g., I can't make eye contact - this doesn't mean I'm not listening. Being non-speaking doesn't mean I don't understand everything being said."></textarea>
           </div>
 
-          <div class="field-group">
-            <label for="comm-processing-style">How they process information</label>
-            <textarea id="comm-processing-style" name="commProcessingStyle" rows="2" placeholder="e.g., Needs literal language - avoid idioms/sarcasm. Give one instruction at a time and wait before giving the next. Needs several minutes to process questions - wait for a response, don't repeat."></textarea>
-          </div>
+          <h3 class="subsection-title">If I'm Nonspeaking</h3>
 
           <div class="field-group">
-            <label for="comm-watch-for">What to watch for instead of verbal cues, and what NOT to assume</label>
-            <textarea id="comm-watch-for" name="commWatchFor" rows="2" placeholder="e.g., Watch for: head nods, hand squeezes, eye gaze direction - these are deliberate communication, not random movements. Can't make eye contact - this doesn't mean they're not listening."></textarea>
+            <label for="comm-nonspeaking">Signs to watch for, and my backup method</label>
+            <textarea id="comm-nonspeaking" name="commNonspeaking" rows="3" placeholder="e.g., Watch for head nods, hand squeezes, and eye gaze direction - these are deliberate communication, not random movements. Going quiet and still, or becoming rigid, is shutdown - not defiance; reduce noise and lights, give space, don't force eye contact. If I'm nonverbal, use one hand squeeze for yes / two for no, or point to a whiteboard."></textarea>
           </div>
 
-          <div class="field-group">
-            <label for="comm-backup-method">Backup communication method</label>
-            <input type="text" id="comm-backup-method" name="commBackupMethod" placeholder="e.g., If AAC device is unavailable, use one squeeze for yes / two for no, or point to a whiteboard">
-          </div>
+          <h3 class="subsection-title">How To Talk With Me</h3>
 
           <div id="comm-strategy-items" class="repeatable-group">
             <div class="repeatable-item" data-index="0">
               <div class="field-group">
-                <label>Communication Strategy #1</label>
-                <textarea name="commStrategyItems[]" rows="2" placeholder="e.g., DO NOT talk about them in third person while in the room - address them directly, they process everything"></textarea>
+                <label>Practical Do / Don't #1</label>
+                <textarea name="commStrategyItems[]" rows="2" placeholder="e.g., DO NOT talk about me in third person while in the room - address me directly, I process everything"></textarea>
               </div>
               <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
             </div>
           </div>
-          <button type="button" class="btn-add-item" data-target="comm-strategy-items" data-type="generic" data-name="commStrategyItems[]" data-label="Communication Strategy" data-placeholder="e.g., Deaf in right ear - position yourself on left side when speaking">+ Add Another Strategy</button>
-
-          <div class="field-group">
-            <label for="comm-decisions">How to include them in care decisions</label>
-            <textarea id="comm-decisions" name="commDecisions" rows="2" placeholder="e.g., Ask them directly before asking the family. Offer choices rather than open-ended questions when processing is hard."></textarea>
-          </div>
+          <button type="button" class="btn-add-item" data-target="comm-strategy-items" data-type="generic" data-name="commStrategyItems[]" data-label="Practical Do / Don't" data-placeholder="e.g., Give me one instruction at a time and wait before giving the next - I need literal language and time to process">+ Add Another</button>
         </fieldset>
 
         <!-- Comprehensive: Notes for Care Team -->
@@ -630,7 +621,7 @@
 
           <div class="field-group">
             <label for="care-team-intro">Brief context</label>
-            <textarea id="care-team-intro" name="careTeamIntro" rows="2" placeholder="e.g., This passport was created to help you provide the best care for [Name]. They have complex medical needs that aren't always obvious at first."></textarea>
+            <textarea id="care-team-intro" name="careTeamIntro" rows="2" placeholder="e.g., This passport was created to help you provide the best care for me. I have complex medical needs that aren't always obvious at first."></textarea>
           </div>
 
           <div id="care-team-translation-items" class="repeatable-group">
@@ -647,61 +638,61 @@
           <div id="care-team-strategy-items" class="repeatable-group">
             <div class="repeatable-item" data-index="0">
               <div class="field-group">
-                <label>They will work well with you if you... #1</label>
-                <textarea name="careTeamStrategyItems[]" rows="2" placeholder="e.g., Explain what you're doing before touching them"></textarea>
+                <label>I will work well with you if you... #1</label>
+                <textarea name="careTeamStrategyItems[]" rows="2" placeholder="e.g., Explain what you're doing before touching me"></textarea>
               </div>
               <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
             </div>
           </div>
-          <button type="button" class="btn-add-item" data-target="care-team-strategy-items" data-type="generic" data-name="careTeamStrategyItems[]" data-label="They will work well with you if you..." data-placeholder="e.g., Allow extra processing time for questions">+ Add Another</button>
+          <button type="button" class="btn-add-item" data-target="care-team-strategy-items" data-type="generic" data-name="careTeamStrategyItems[]" data-label="I will work well with you if you..." data-placeholder="e.g., Allow extra processing time for questions">+ Add Another</button>
 
           <div class="field-group">
-            <label for="care-team-matters-most">What matters most to them</label>
-            <textarea id="care-team-matters-most" name="careTeamMattersMost" rows="2" placeholder="e.g., Building trust matters more than speed. Please don't rush them."></textarea>
+            <label for="care-team-matters-most">What matters most to me</label>
+            <textarea id="care-team-matters-most" name="careTeamMattersMost" rows="2" placeholder="e.g., Building trust matters more than speed. Please don't rush me."></textarea>
           </div>
         </fieldset>
 
-        <!-- Comprehensive: Who They Are -->
+        <!-- Comprehensive: Who I Am -->
         <fieldset class="form-section" data-pathway="comprehensive" data-section-key="who-they-are" data-chapter="communication-identity">
-          <legend>Who They Are - Working With [Name]</legend>
-          <p class="section-help">Help staff see them as a whole person and understand how to gain cooperation. This section transforms how staff approach care.</p>
+          <legend>Who I Am</legend>
+          <p class="section-help">Help staff see the whole person and understand how to gain cooperation. This section transforms how staff approach care.</p>
 
           <div class="field-group">
             <label for="who-personality">Core personality traits &amp; values</label>
-            <textarea id="who-personality" name="whoPersonality" rows="2" placeholder="e.g., Deeply logical and needs to understand the 'why' - explain rationale before procedures. Dignity and autonomy matter intensely."></textarea>
+            <textarea id="who-personality" name="whoPersonality" rows="2" placeholder="e.g., I'm deeply logical and need to understand the 'why' - explain rationale before procedures. Dignity and autonomy matter intensely to me."></textarea>
           </div>
 
           <div id="agitation-meaning-items" class="repeatable-group">
             <div class="repeatable-item" data-index="0">
               <div class="field-group">
-                <label>If they become agitated, it might mean... #1</label>
-                <textarea name="agitationMeaningItems[]" rows="2" placeholder="e.g., Something doesn't make logical sense to them"></textarea>
+                <label>If I become agitated, it might mean... #1</label>
+                <textarea name="agitationMeaningItems[]" rows="2" placeholder="e.g., Something doesn't make logical sense to me"></textarea>
               </div>
               <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
             </div>
           </div>
-          <button type="button" class="btn-add-item" data-target="agitation-meaning-items" data-type="generic" data-name="agitationMeaningItems[]" data-label="If they become agitated, it might mean..." data-placeholder="e.g., Pain hasn't been addressed">+ Add Another</button>
+          <button type="button" class="btn-add-item" data-target="agitation-meaning-items" data-type="generic" data-name="agitationMeaningItems[]" data-label="If I become agitated, it might mean..." data-placeholder="e.g., Pain hasn't been addressed">+ Add Another</button>
 
           <div id="cooperation-strategy-items" class="repeatable-group">
             <div class="repeatable-item" data-index="0">
               <div class="field-group">
-                <label>How to gain cooperation #1</label>
-                <textarea name="cooperationStrategyItems[]" rows="2" placeholder="e.g., Explain what you're doing and why, acknowledge their concerns as valid"></textarea>
+                <label>How to gain my cooperation #1</label>
+                <textarea name="cooperationStrategyItems[]" rows="2" placeholder="e.g., Explain what you're doing and why, acknowledge my concerns as valid"></textarea>
               </div>
               <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
             </div>
           </div>
-          <button type="button" class="btn-add-item" data-target="cooperation-strategy-items" data-type="generic" data-name="cooperationStrategyItems[]" data-label="How to gain cooperation" data-placeholder="e.g., Involve them in problem-solving">+ Add Another</button>
+          <button type="button" class="btn-add-item" data-target="cooperation-strategy-items" data-type="generic" data-name="cooperationStrategyItems[]" data-label="How to gain my cooperation" data-placeholder="e.g., Involve me in problem-solving">+ Add Another</button>
 
           <div class="field-group">
             <label for="who-key-insight">Key insight</label>
-            <textarea id="who-key-insight" name="whoKeyInsight" rows="2" placeholder="e.g., Agitation during care is often communication - it usually means something specific, not that they're being difficult."></textarea>
+            <textarea id="who-key-insight" name="whoKeyInsight" rows="2" placeholder="e.g., Agitation during care is often communication - it usually means something specific, not that I'm being difficult."></textarea>
           </div>
         </fieldset>
 
-        <!-- Comprehensive: Topics That Engage Them -->
+        <!-- Comprehensive: Topics That Engage Me -->
         <fieldset class="form-section" data-pathway="comprehensive" data-section-key="topics-engage" data-chapter="communication-identity">
-          <legend>Topics That Engage Them</legend>
+          <legend>Topics That Engage Me</legend>
           <p class="section-help">Conversation entry points, especially helpful when communication is limited. Include only if this helps staff connect and your loved one would want it shared - leave out anything you'd rather keep private.</p>
 
           <div id="topic-interest-items" class="repeatable-group">
@@ -713,22 +704,22 @@
               <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
             </div>
           </div>
-          <button type="button" class="btn-add-item" data-target="topic-interest-items" data-type="generic" data-field="text" data-name="topicInterestItems[]" data-label="Interest / Passion" data-placeholder="e.g., Projects from their career">+ Add Another</button>
+          <button type="button" class="btn-add-item" data-target="topic-interest-items" data-type="generic" data-field="text" data-name="topicInterestItems[]" data-label="Interest / Passion" data-placeholder="e.g., Projects from my career">+ Add Another</button>
 
           <div id="topic-story-items" class="repeatable-group">
             <div class="repeatable-item" data-index="0">
               <div class="field-group">
-                <label>Story They Love to Tell #1</label>
-                <input type="text" name="topicStoryItems[]" placeholder="e.g., How they built their house">
+                <label>Story I Love to Tell #1</label>
+                <input type="text" name="topicStoryItems[]" placeholder="e.g., How I built my house">
               </div>
               <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
             </div>
           </div>
-          <button type="button" class="btn-add-item" data-target="topic-story-items" data-type="generic" data-field="text" data-name="topicStoryItems[]" data-label="Story They Love to Tell" data-placeholder="e.g., When they sailed solo">+ Add Another</button>
+          <button type="button" class="btn-add-item" data-target="topic-story-items" data-type="generic" data-field="text" data-name="topicStoryItems[]" data-label="Story I Love to Tell" data-placeholder="e.g., When I sailed solo">+ Add Another</button>
 
           <div class="field-group">
             <label for="topic-what-might-help">What might help</label>
-            <textarea id="topic-what-might-help" name="topicWhatMightHelp" rows="2" placeholder="e.g., Point out birds outside the window, mention recent space news, ask about their grandchildren"></textarea>
+            <textarea id="topic-what-might-help" name="topicWhatMightHelp" rows="2" placeholder="e.g., Point out birds outside the window, mention recent space news, ask about my grandchildren"></textarea>
           </div>
         </fieldset>
 
@@ -760,6 +751,25 @@
           </div>
         </fieldset>
 
+        <!-- Comprehensive: Safe Food Choices (optional, grouped with Daily Care) -->
+        <fieldset class="form-section" data-pathway="comprehensive" data-section-key="safe-food-choices" data-chapter="daily-care">
+          <legend>Safe Food Choices</legend>
+          <p class="section-help">Use only if the diet is restricted enough that explicit lists prevent a dangerous food being offered or help ensure adequate nutrition.</p>
+
+          <div class="field-group">
+            <label for="safe-food-will-eat">Will eat</label>
+            <textarea id="safe-food-will-eat" name="safeFoodWillEat" rows="2" placeholder="List specific safe foods"></textarea>
+          </div>
+          <div class="field-group">
+            <label for="safe-food-wont-eat">Won't eat</label>
+            <textarea id="safe-food-wont-eat" name="safeFoodWontEat" rows="2" placeholder="List foods to avoid offering"></textarea>
+          </div>
+          <div class="field-group">
+            <label for="safe-food-preparation">How to prepare</label>
+            <textarea id="safe-food-preparation" name="safeFoodPreparation" rows="2" placeholder="e.g., Cut into small pieces, remove skins, serve lukewarm"></textarea>
+          </div>
+        </fieldset>
+
         <!-- Comprehensive: Hearing & Engagement -->
         <fieldset class="form-section" data-pathway="comprehensive" data-section-key="hearing-engagement" data-chapter="daily-care">
           <legend>Hearing &amp; Engagement</legend>
@@ -772,7 +782,7 @@
 
           <div class="field-group">
             <label for="hearing-nontypical-patterns">Non-typical patterns</label>
-            <textarea id="hearing-nontypical-patterns" name="hearingNontypicalPatterns" rows="2" placeholder="e.g., Often awake 2-4am, naps in the afternoon - this is normal for them, not a problem"></textarea>
+            <textarea id="hearing-nontypical-patterns" name="hearingNontypicalPatterns" rows="2" placeholder="e.g., Often awake 2-4am, naps in the afternoon - this is normal for me, not a problem"></textarea>
           </div>
 
           <div class="field-group">
@@ -788,8 +798,31 @@
           </div>
         </fieldset>
 
+        <!-- Comprehensive: Mobility & Assistive Devices (optional, grouped with Daily Care) -->
+        <fieldset class="form-section" data-pathway="comprehensive" data-section-key="mobility-devices" data-chapter="daily-care">
+          <legend>Mobility &amp; Assistive Devices</legend>
+          <p class="section-help">Specify device needs and safety protocols - what devices need explanation, fall risk precautions, and transfer needs.</p>
+
+          <div class="field-group">
+            <label for="mobility-devices-text">Devices &amp; how to use them</label>
+            <textarea id="mobility-devices-text" name="mobilityDevices" rows="2" placeholder="e.g., Walker with front wheels, brakes must be locked before standing"></textarea>
+          </div>
+          <div class="field-group">
+            <label for="mobility-support-level">Support level needed</label>
+            <textarea id="mobility-support-level" name="mobilitySupportLevel" rows="2" placeholder="e.g., Needs one-person standby assist for standing, two-person assist for transfers"></textarea>
+          </div>
+          <div class="field-group">
+            <label for="mobility-fall-risk">Fall risk factors</label>
+            <textarea id="mobility-fall-risk" name="mobilityFallRisk" rows="2" placeholder="e.g., Dizziness on standing, impulsive about getting up without calling for help"></textarea>
+          </div>
+          <div class="field-group">
+            <label for="mobility-transfer-protocol">Transfer protocol</label>
+            <textarea id="mobility-transfer-protocol" name="mobilityTransferProtocol" rows="2" placeholder="e.g., Pivot transfer to strong side only, count '1-2-3' before moving"></textarea>
+          </div>
+        </fieldset>
+
         <!-- Section 4: Emergency Contacts -->
-        <fieldset class="form-section" data-section="4" data-pathway="both" data-chapter="daily-care">
+        <fieldset class="form-section" data-section="4" data-pathway="both" data-chapter="contacts" data-section-key="contacts">
           <legend>Important Contacts</legend>
           <p class="section-help">Staff need to reach the right people quickly. Include primary caregiver, alternate contact, and key doctors.</p>
 
@@ -838,8 +871,8 @@
           <button type="button" class="btn-add-item" data-target="doctor-items" data-type="doctor">+ Add Another Doctor</button>
         </fieldset>
 
-        <!-- Comprehensive: Passport Details (closing / prepared-by, always shown) -->
-        <fieldset class="form-section" data-pathway="comprehensive" data-chapter="daily-care">
+        <!-- Comprehensive: Passport Details (closing / prepared-by) -->
+        <fieldset class="form-section" data-pathway="comprehensive" data-chapter="contacts" data-section-key="passport-details">
           <legend>Passport Details</legend>
           <div class="field-group">
             <label for="passport-author-comp">Passport Prepared By</label>
@@ -847,80 +880,10 @@
           </div>
         </fieldset>
 
-        <!-- Comprehensive: Surgical History (optional appendix) -->
-        <fieldset class="form-section" data-pathway="comprehensive" data-section-key="surgical-history" data-chapter="additional">
-          <legend>Surgical History</legend>
-          <p class="section-help">Document surgeries with ongoing implications for current care - implants that affect imaging, anesthesia complications, or restrictions from past surgeries.</p>
-
-          <div id="surgical-history-items" class="repeatable-group">
-            <div class="repeatable-item" data-index="0">
-              <div class="field-group">
-                <label>Surgery / Implant #1</label>
-                <textarea name="surgicalHistoryItems[]" rows="2" placeholder="e.g., Cardiac pacemaker 2020 - no MRI, notify all imaging"></textarea>
-              </div>
-              <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
-            </div>
-          </div>
-          <button type="button" class="btn-add-item" data-target="surgical-history-items" data-type="generic" data-name="surgicalHistoryItems[]" data-label="Surgery / Implant" data-placeholder="e.g., Difficult intubation - requires experienced anesthesiologist">+ Add Another</button>
-        </fieldset>
-
-        <!-- Comprehensive: Vision/Hearing Details (optional appendix) -->
-        <fieldset class="form-section" data-pathway="comprehensive" data-section-key="vision-hearing-details" data-chapter="additional">
-          <legend>Vision/Hearing Details</legend>
-          <p class="section-help">Conditions that change how an exam should be interpreted - baseline differences that might otherwise be mistaken for an acute change. (Functional hearing/vision loss affecting daily interaction belongs in Communication or Hearing &amp; Engagement instead.)</p>
-
-          <div class="field-group">
-            <label for="vision-hearing-details-text">Conditions affecting exam / assessment baseline</label>
-            <textarea id="vision-hearing-details-text" name="visionHearingDetails" rows="3" placeholder="e.g., Cataracts in both eyes - pupil response may be sluggish, this is baseline not a neuro change. Prosthetic right eye - check left pupil only for neuro assessment."></textarea>
-          </div>
-        </fieldset>
-
-        <!-- Comprehensive: Safe Food Choices (optional appendix) -->
-        <fieldset class="form-section" data-pathway="comprehensive" data-section-key="safe-food-choices" data-chapter="additional">
-          <legend>Safe Food Choices</legend>
-          <p class="section-help">Use only if the diet is restricted enough that explicit lists prevent a dangerous food being offered or help ensure adequate nutrition.</p>
-
-          <div class="field-group">
-            <label for="safe-food-will-eat">Will eat</label>
-            <textarea id="safe-food-will-eat" name="safeFoodWillEat" rows="2" placeholder="List specific safe foods"></textarea>
-          </div>
-          <div class="field-group">
-            <label for="safe-food-wont-eat">Won't eat</label>
-            <textarea id="safe-food-wont-eat" name="safeFoodWontEat" rows="2" placeholder="List foods to avoid offering"></textarea>
-          </div>
-          <div class="field-group">
-            <label for="safe-food-preparation">How to prepare</label>
-            <textarea id="safe-food-preparation" name="safeFoodPreparation" rows="2" placeholder="e.g., Cut into small pieces, remove skins, serve lukewarm"></textarea>
-          </div>
-        </fieldset>
-
-        <!-- Comprehensive: Mobility & Assistive Devices (optional appendix) -->
-        <fieldset class="form-section" data-pathway="comprehensive" data-section-key="mobility-devices" data-chapter="additional">
-          <legend>Mobility &amp; Assistive Devices</legend>
-          <p class="section-help">Specify device needs and safety protocols - what devices need explanation, fall risk precautions, and transfer needs.</p>
-
-          <div class="field-group">
-            <label for="mobility-devices-text">Devices &amp; how to use them</label>
-            <textarea id="mobility-devices-text" name="mobilityDevices" rows="2" placeholder="e.g., Walker with front wheels, brakes must be locked before standing"></textarea>
-          </div>
-          <div class="field-group">
-            <label for="mobility-support-level">Support level needed</label>
-            <textarea id="mobility-support-level" name="mobilitySupportLevel" rows="2" placeholder="e.g., Needs one-person standby assist for standing, two-person assist for transfers"></textarea>
-          </div>
-          <div class="field-group">
-            <label for="mobility-fall-risk">Fall risk factors</label>
-            <textarea id="mobility-fall-risk" name="mobilityFallRisk" rows="2" placeholder="e.g., Dizziness on standing, impulsive about getting up without calling for help"></textarea>
-          </div>
-          <div class="field-group">
-            <label for="mobility-transfer-protocol">Transfer protocol</label>
-            <textarea id="mobility-transfer-protocol" name="mobilityTransferProtocol" rows="2" placeholder="e.g., Pivot transfer to strong side only, count '1-2-3' before moving"></textarea>
-          </div>
-        </fieldset>
-
         <!-- Section 5: One Key Thing (Emergency only) -->
         <fieldset class="form-section" data-section="5" data-pathway="emergency">
           <legend>One Key Thing</legend>
-          <p class="section-help">If medical staff could only know <strong>one thing</strong> beyond the medical basics, what would keep your loved one safest and most understood?</p>
+          <p class="section-help">If medical staff could only know <strong>one thing</strong> beyond the medical basics, what would keep you or your loved one safest and most understood?</p>
 
           <div class="field-group">
             <label for="one-key-category">Category</label>

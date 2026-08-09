@@ -34,10 +34,7 @@ const SaveLoad = {
     'pain-localized-interventions', 'pain-escalating-interventions', 'pain-comfort-items',
     'pain-repositioning-protocol', 'pain-key-insight',
     'mcs-fragrances', 'mcs-cleaning-avoid', 'mcs-cleaning-safe', 'mcs-other', 'mcs-reactions',
-    'sensory-light', 'sensory-sound', 'sensory-touch', 'sensory-movement',
-    'sensory-what-helps', 'sensory-what-worsens',
-    'comm-abilities', 'comm-under-stress', 'comm-processing-style', 'comm-watch-for',
-    'comm-backup-method', 'comm-decisions',
+    'comm-abilities', 'comm-not-assume', 'comm-nonspeaking',
     'care-team-intro', 'care-team-matters-most',
     'who-personality', 'who-key-insight',
     'topic-what-might-help',
@@ -51,7 +48,7 @@ const SaveLoad = {
 
   CHECKBOX_FIELDS: [
     'no-safety-items', 'no-medications', 'no-allergies',
-    'no-blood-draw-restrictions', 'no-mcs', 'no-sensory-needs',
+    'no-blood-draw-restrictions', 'no-mcs',
     'no-eating-needs', 'no-hearing-engagement-needs'
   ],
 
@@ -60,7 +57,6 @@ const SaveLoad = {
     { container: 'safety-items', name: 'safetyItems[]' },
     { container: 'pain-processing-items', name: 'painProcessingItems[]' },
     { container: 'pain-signs-items', name: 'painSignItems[]' },
-    { container: 'sensory-overwhelm-items', name: 'sensoryOverwhelmItems[]' },
     { container: 'comm-strategy-items', name: 'commStrategyItems[]' },
     { container: 'care-team-translation-items', name: 'careTeamTranslationItems[]' },
     { container: 'care-team-strategy-items', name: 'careTeamStrategyItems[]' },

@@ -94,18 +94,32 @@ must already exist as globals).
   added — purely additive, so `_version: 1` files still load fine) — bump it again and add a
   migration branch in `restoreFormState` if the shape ever changes in a breaking way.
 - **Pathway-gating on `.form-section` fieldsets** is done via data attributes, not separate forms:
-  - `data-pathway="both"` — shown in both pathways (Patient Info, Safety, Medications, Allergies,
-    Contacts).
+  - `data-pathway="both"` — used by both pathways (Patient Info, Critical Safety, Medications,
+    Allergies, Contacts). For **Emergency** these are unconditionally shown, no picker involved —
+    Emergency has no picker at all. For **Comprehensive** these are picker-gated exactly like the
+    comprehensive-only sections (see below); the only fieldset that's *always* shown regardless of
+    the picker is Patient Information, via `data-required="true"`.
   - `data-pathway="emergency"` — Emergency only (One Key Thing).
-  - `data-pathway="comprehensive"` — Comprehensive only. Also carries `data-chapter` (which
-    sidebar group it belongs to: `basics` / `medical` / `pain-sensory` / `communication-identity`
-    / `daily-care` / `additional`) and, unless it's always-included (like Passport Details),
-    `data-section-key` matching a checkbox in the picker screen (`#picker-screen`).
+  - `data-pathway="comprehensive"` — Comprehensive only.
+  - Every `data-pathway="both"` or `="comprehensive"` fieldset carries `data-chapter` (which
+    sidebar/picker group it belongs to: `basics` / `medical` / `pain-sensory` /
+    `communication-identity` / `daily-care` / `contacts`) and `data-section-key` matching a
+    checkbox in the picker screen (`#picker-screen`) — **every** section has one now, including
+    the ones shared with Emergency, so the picker is a complete map of the whole document, not
+    just the "extra" sections. `data-required="true"` (Patient Information only) bypasses the
+    picker check entirely so there's always at least a name on the passport.
   - `js/app.js`'s `computeActiveSections()` filters all `.form-section` fieldsets by these
     attributes plus the caregiver's picker selections to build the live `sections` array each
     time the pathway or picker choice changes (`refreshSections()`). Adding a new Comprehensive
     section is: add the fieldset with the right attributes, add its checkbox to the picker, add
     its fields to `collectData()`/`collectFormState()`/`restoreFormState()`/both generators.
+  - Picker checkboxes get a badge: "Required" (Patient Information, checked + `disabled`, can't be
+    turned off), "Recommended" (pre-checked but toggleable — Critical Safety, Medications,
+    Allergies, Contacts, Communication, Understanding & Approaching Care, Who I Am, Pain
+    Processing & Management, Blood Draws, Medical Conditions), or no badge (optional, unchecked by
+    default). Nothing except Patient Information should ever be able to block generating/printing
+    the document — that's the point of making everything else skippable via the picker rather than
+    via required form fields.
 
 ## Product structure
 
@@ -114,16 +128,36 @@ must already exist as globals).
     One Key Thing), flat clickable tab row (`#section-nav`), all in `js/app.js` unchanged since
     it was finalized. Don't touch its fieldsets/behavior without being asked — treat it as the
     baseline UX the Comprehensive pathway is built alongside, not over.
-  - **Comprehensive** — everything Emergency has (minus One Key Thing) plus up to ~16 more
-    sections. Flow: `#picker-screen` (caregiver checks which optional sections apply, grouped by
-    chapter; a few are pre-checked as "Recommended") → the same `#form-screen` used by Emergency,
-    but showing only the sections picked, grouped by chapter in a vertical sidebar
-    (`#section-sidebar`) instead of Emergency's flat tab row. The sidebar lists every chapter and
-    every section within it so the caregiver can jump straight to any one, not just step through
-    linearly; on narrow viewports it collapses behind a "Sections ▾" toggle.
+  - **Comprehensive** — everything Emergency has (minus One Key Thing) plus more sections. Flow:
+    `#picker-screen` (caregiver checks which optional sections apply, grouped by chapter; a few
+    are pre-checked as "Recommended") → the same `#form-screen` used by Emergency, but showing
+    only the sections picked, grouped by chapter in a vertical sidebar (`#section-sidebar`)
+    instead of Emergency's flat tab row. The sidebar lists every chapter (collapsible, +/- toggle)
+    and every section within it so the caregiver can jump straight to any one, not just step
+    through linearly; a chapter auto-expands if Next/Previous steps into a section hidden inside
+    it. On narrow viewports the whole sidebar collapses behind a "Sections ▾" toggle. The sidebar
+    scrolls independently of the page (`overflow-y: auto`) so a tall outline doesn't get its
+    position reset by `window.scrollTo(0,0)` on every section change.
   - Both pathways share one `<form id="passport-form">` and one set of screens — see "Two
     different data shapes" and "Pathway-gating" above for how fieldsets/data are scoped per
     pathway.
+  - Two Comprehensive sections intentionally combine what used to be separate concepts into one
+    fieldset with `<h3 class="subsection-title">`-labeled parts (one legend, one picker checkbox,
+    one `data-section-key`, rendered as one heading in the generators): **Pain Processing &
+    Management** ("How Pain Presents" / "What To Do") and **Communication** ("How I Communicate"
+    / "If I'm Nonspeaking" / "How To Talk With Me"). There's no dedicated Sensory & Environmental
+    Needs section — that content lives inside Pain Processing's nervous-system-context field and
+    Communication's nonspeaking/shutdown field instead of a fourth place saying the same thing.
+  - Chapters (`data-chapter`, used for both the picker groups and the sidebar groups) are grouped
+    by real-world relevance, not by when a section was added: `basics` (Patient Info, Critical
+    Safety), `medical` (Medications, Allergies, Blood Draws, Medical Conditions, Surgical History,
+    Vision/Hearing Details), `pain-sensory` (Pain Processing & Management, MCS),
+    `communication-identity` (Communication, Understanding & Approaching Care, Who I Am, Topics
+    That Engage Me), `daily-care` (Eating & Swallowing, Safe Food Choices, Hearing & Engagement,
+    Mobility & Assistive Devices), and `contacts` (Important Contacts, Passport Details) — its own
+    chapter, deliberately separate from Daily Care, since Contacts is meant to land on the last
+    page of the output. There's no catch-all "Additional Sections" chapter — every optional
+    section lives in whichever chapter it's actually about.
 - Form screen steps through whichever `.form-section` fieldsets are active for the current
   pathway (see `computeActiveSections()`), via Next/Previous, a progress bar, and either the flat
   tab row (Emergency) or the chapter sidebar (Comprehensive). Validation only checks the
@@ -134,6 +168,41 @@ must already exist as globals).
   internally on `data.pathway` to pick Emergency's original section order/content vs.
   Comprehensive's fuller, template-ordered set. Keep the two generators in sync when a section's
   content or layout changes.
+- **Comprehensive's output opens with one combined front page** (`buildFrontMatter()` in both
+  generators): bio (name/DOB/pronouns/PCP/situation), a "Quick Reference" label, then the full
+  (not abbreviated) Critical Safety and Blood Draws sections — both physical-harm-prevention
+  content that earns full detail up front, not just a summary line — followed by the rest of the
+  at-a-glance summary (allergies, one communication line, primary contact, and a "one key thing"
+  line pulled from `careTeamMattersMost`, falling back to `whoKeyInsight`). It's a stand-in for a
+  table of contents, not a summary of everything. A forced page break (print CSS
+  `page-break-after`, docx `PageBreak`) separates it from the full expanded detail that follows.
+  Emergency doesn't get one; it's already short enough to be its own quick reference.
+- **The full detail document (page 2 onward) opens with an unheaded epigraph**
+  (`buildCareIntroEpigraph()`): whatever the caregiver wrote in Understanding & Approaching Care's
+  intro field, plus a fixed closing line of gratitude ("Thank you for taking the time to
+  understand who I am and what I need."). The *rest* of that section — the translation bullets,
+  trust-building strategies, and what-matters-most line, title included
+  (`buildUnderstandingApproachingCare()`) — renders later, grouped with Communication/Who I
+  Am/Topics in the Communication & Identity cluster, matching where it actually sits in the form.
+  Don't reunite the intro/closing with the rest of the section without a reason; they're split on
+  purpose.
+- **Output order for Comprehensive** (front matter aside) is: epigraph → Medical Conditions →
+  Medications → Allergies → Surgical History → Vision/Hearing Details → Pain Processing &
+  Management → MCS → Communication → Understanding & Approaching Care → Who I Am → Topics That
+  Engage Me → Eating & Swallowing → Safe Food Choices → Hearing & Engagement → Mobility &
+  Assistive Devices → **Contacts (always last)** → footer. Optional/appendix sections are
+  interleaved into their relevant cluster (Surgical History and Vision/Hearing Details with
+  Medical; Safe Food Choices and Mobility with Daily Care) rather than bundled at the end —
+  Contacts is the only section guaranteed to be last, since it's the "who do I call" page a reader
+  flips to at the end.
+- **Every optional "none apply" section must render nothing at all when its checkbox is
+  checked or its fields are empty** — no heading, no "No known X" placeholder line. This was a
+  real inconsistency once (some sections showed a placeholder line, others didn't) — keep every
+  `buildX()` function in both generators returning `''`/`[]` for the empty case, matching Critical
+  Safety's original behavior, not a "no known/current/special X" sentence. `buildContacts()`
+  follows the same rule (suppressed if both contacts and doctors are empty) even though it has no
+  "none apply" checkbox — since Contacts is now picker-skippable too, an empty one shouldn't leave
+  a bare "Important Contacts" heading with an empty table.
 
 ## Invariants (don't break these)
 

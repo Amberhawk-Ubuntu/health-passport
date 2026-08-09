@@ -32,21 +32,21 @@
   ],
 
   "painProcessingItems[]": [
-    "Chronic pain means the nervous system is always in fight-or-flight - pain at ANY level can trigger a crisis response, not just 8-10 on the pain scale",
-    "Standard pain scales don't work - focus on behavior changes, not number ratings",
-    "Pain doesn't present as grimacing - watch for increased restlessness, withdrawal, repetitive movements, going silent"
+    "My chronic pain means my nervous system is always in fight-or-flight - pain at ANY level can trigger a crisis response for me, not just 8-10 on the pain scale",
+    "Standard pain scales don't work for me - focus on my behavior changes, not number ratings",
+    "My pain doesn't present as grimacing - watch for increased restlessness, withdrawal, repetitive movements, going silent"
   ],
-  "pain-neurodivergence": "AuDHD with chronic pain - sensory input (loud noises, bright lights, strong fragrances) registers as physical pain, not just discomfort",
-  "pain-medication-notes": "Metabolizes pain medication faster than typical - standard dosing intervals may not last as long",
+  "pain-neurodivergence": "I'm AuDHD with chronic pain - light, sound, touch, and other sensory input can register as physical pain or overwhelm for me, not just discomfort. I need to rock or fidget to stay regulated - this is self-soothing, not agitation.",
+  "pain-medication-notes": "I metabolize pain medication faster than typical - standard dosing intervals may not last as long for me",
 
   "painSignItems[]": [
     "Increased restlessness, pulling away from touch, repetitive movements, going silent"
   ],
   "pain-localized-interventions": "Heat patch to lower back, or ice pack for 15 minutes on the surgical site",
   "pain-escalating-interventions": "1) Gabapentin 300mg if not given in the last 6 hours  2) Tramadol 50mg as a bridge if needed  3) Contact Dr. Okafor if pain persists despite both",
-  "pain-comfort-items": "Weighted lap pad: this is a pain management tool, not simply a comfort item. Please respect this as part of their pain management strategy.",
-  "pain-repositioning-protocol": "Stay with them for 3-5 minutes and watch their face. Ask \"Is this okay?\" and give time to answer. What seems like it should help may be pressing on a painful area - if you're not certain it's helping, remove it and try something else. Silence does not mean comfort.",
-  "pain-key-insight": "Proactive pain management prevents escalation. Don't wait for them to ask - watch for behavioral changes and offer interventions.",
+  "pain-comfort-items": "Weighted lap pad: this is a pain management tool, not simply a comfort item. Please respect this as part of my pain management strategy.",
+  "pain-repositioning-protocol": "Stay with me for 3-5 minutes and watch my face. Ask \"Is this okay?\" and give me time to answer. What seems like it should help may be pressing on a painful area - if you're not certain it's helping, remove it and try something else. Silence does not mean comfort.",
+  "pain-key-insight": "Proactive pain management prevents escalation. Don't wait for me to ask - watch for behavioral changes and offer interventions.",
 
   "no-mcs": true,
   "mcs-fragrances": "",
@@ -55,58 +55,43 @@
   "mcs-other": "",
   "mcs-reactions": "",
 
-  "no-sensory-needs": false,
-  "sensory-light": "Fluorescent lights are painful - dim lights or allow sunglasses/a hat brim if possible",
-  "sensory-sound": "Monitor alarms and loud voices are overwhelming - lower volume where safe, warn before loud equipment",
-  "sensory-touch": "Certain fabrics and tape adhesive cause distress - ask before applying, offer alternatives when possible",
-  "sensory-movement": "Needs to rock or fidget to stay regulated - this is self-soothing, not agitation. Restricting it can escalate distress.",
-  "sensoryOverwhelmItems[]": [
-    "Goes quiet and still, covers ears, repetitive movements increase",
-    "Becomes rigid or freezes - this is shutdown, not defiance"
-  ],
-  "sensory-what-helps": "Reduce noise and lights, give space, don't force eye contact or conversation, allow stimming",
-  "sensory-what-worsens": "Crowding, multiple people talking at once, forced eye contact, physical restraint unless truly necessary for safety",
-
-  "comm-abilities": "Verbal and understands everything said to them. Ability to speak varies with energy, time of day, and stress.",
-  "comm-under-stress": "Normally verbal but may go nonverbal under pain or sensory overload - this is not refusal, it's a stress response. Allow time, don't demand a verbal answer.",
-  "comm-processing-style": "Needs literal language - avoid idioms/sarcasm. Give one instruction at a time and wait before giving the next. Needs several minutes to process questions - wait for a response, don't repeat.",
-  "comm-watch-for": "Watch for: head nods, hand squeezes, eye gaze direction - these are deliberate communication, not random movements. Can't make eye contact - this doesn't mean they're not listening.",
-  "comm-backup-method": "If nonverbal, use one hand squeeze for yes / two for no, or point to a whiteboard",
+  "comm-abilities": "I'm verbal and understand everything said to me. My ability to speak varies with energy, time of day, and stress - under pain or sensory overload I may go nonverbal even though I'm normally verbal. This is not refusal, it's a stress response - allow me time, don't demand a verbal answer.",
+  "comm-not-assume": "I can't make eye contact - this doesn't mean I'm not listening. Being non-speaking doesn't mean I don't understand everything being said.",
+  "comm-nonspeaking": "Watch for head nods, hand squeezes, and eye gaze direction - these are deliberate communication, not random movements. Going quiet and still, or becoming rigid, is shutdown - not defiance; reduce noise and lights, give space, don't force eye contact. If I'm nonverbal, use one hand squeeze for yes / two for no, or point to a whiteboard.",
   "commStrategyItems[]": [
-    "DO NOT talk about them in third person while in the room - address them directly, they process everything",
-    "Deaf in the left ear - position yourself on their right side when speaking"
+    "DO NOT talk about me in third person while in the room - address me directly, I process everything",
+    "I'm deaf in my left ear - position yourself on my right side when speaking"
   ],
-  "comm-decisions": "Ask them directly before asking family. Offer choices rather than open-ended questions when processing is hard.",
 
-  "care-team-intro": "This passport was created to help you provide the best care for Alex. They have complex medical needs that aren't always obvious at first.",
+  "care-team-intro": "This passport was created to help you provide the best care for me. I have complex medical needs that aren't always obvious at first.",
   "careTeamTranslationItems[]": [
     "Pain that hasn't been addressed",
     "Sensory overload from lights, sound, or touch",
     "Not being heard or taken seriously"
   ],
   "careTeamStrategyItems[]": [
-    "Explain what you're doing before touching them",
+    "Explain what you're doing before touching me",
     "Allow extra processing time for questions",
     "Keep environmental noise low when possible"
   ],
-  "care-team-matters-most": "Building trust matters more than speed. Please don't rush them.",
+  "care-team-matters-most": "Building trust matters more than speed. Please don't rush me.",
 
-  "who-personality": "Deeply logical and needs to understand the 'why' - explain rationale before procedures. Dignity and autonomy matter intensely.",
+  "who-personality": "I'm deeply logical and need to understand the 'why' - explain rationale before procedures. Dignity and autonomy matter intensely to me.",
   "agitationMeaningItems[]": [
-    "Something doesn't make logical sense to them",
+    "Something doesn't make logical sense to me",
     "Pain hasn't been addressed",
     "A previous experience with this type of procedure was traumatic"
   ],
   "cooperationStrategyItems[]": [
     "Explain what you're doing and why",
-    "Acknowledge their concerns as valid",
-    "Involve them in problem-solving"
+    "Acknowledge my concerns as valid",
+    "Involve me in problem-solving"
   ],
-  "who-key-insight": "Agitation during care is often communication - it usually means something specific, not that they're being difficult.",
+  "who-key-insight": "Agitation during care is often communication - it usually means something specific, not that I'm being difficult.",
 
   "topicInterestItems[]": ["Space exploration", "Woodworking", "Sci-fi novels"],
-  "topicStoryItems[]": ["How they built their own bookshelf", "Their trip to see a rocket launch"],
-  "topic-what-might-help": "Mention recent space news, ask what they're reading, ask about ongoing projects",
+  "topicStoryItems[]": ["How I built my own bookshelf", "My trip to see a rocket launch"],
+  "topic-what-might-help": "Mention recent space news, ask what I'm reading, ask about my ongoing projects",
 
   "no-eating-needs": true,
   "eating-preferences": "",
@@ -147,8 +132,9 @@
 
   "pathway": "comprehensive",
   "selectedSections": [
-    "blood-draws", "medical-conditions", "pain-processing", "pain-management", "mcs",
-    "sensory-environmental", "communication", "notes-care-team", "who-they-are",
+    "patient-info", "safety", "medications", "allergies", "contacts", "passport-details",
+    "blood-draws", "medical-conditions", "pain-processing", "mcs",
+    "communication", "notes-care-team", "who-they-are",
     "topics-engage", "eating-swallowing", "hearing-engagement",
     "surgical-history", "vision-hearing-details", "safe-food-choices", "mobility-devices"
   ],

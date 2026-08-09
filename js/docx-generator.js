@@ -12,7 +12,7 @@ const DocxGenerator = {
     const {
       Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
       HeadingLevel, AlignmentType, WidthType, BorderStyle, ImageRun,
-      ShadingType
+      ShadingType, PageBreak
     } = docx;
 
     // The Ubuntu Journey brand palette (docx hex colors, no leading '#')
@@ -44,6 +44,18 @@ const DocxGenerator = {
         // Mirrors html-generator's `.passport-doc h2 { page-break-after: avoid }` --
         // keeps the heading glued to whatever comes right after it instead of
         // being stranded alone at the bottom of a page.
+        keepNext: true
+      });
+    }
+
+    // Mirrors html-generator's <h3> subsection headings (e.g. "How Pain
+    // Presents" / "What To Do" inside one merged section).
+    function subheading(text) {
+      return new Paragraph({
+        children: [new TextRun({ text: text, bold: true, size: 20, color: UJ_CHARCOAL, font: BRAND_FONT })],
+        heading: HeadingLevel.HEADING_3,
+        spacing: { before: 240, after: 120, line: 300, lineRule: 'auto' },
+        contextualSpacing: false,
         keepNext: true
       });
     }
@@ -124,6 +136,74 @@ const DocxGenerator = {
 
     // ---- Section builders (each returns an array of docx nodes, or []) ----
 
+    // Patient name + DOB/pronouns/PCP/situation. Shared by the Comprehensive
+    // front page and the Emergency document (which has no separate front
+    // matter -- this is just its top).
+    function buildTitleMeta() {
+      const out = [new Paragraph({
+        children: [new TextRun({ text: data.patientName, bold: true, size: 40, color: UJ_CHARCOAL, font: BRAND_FONT })],
+        spacing: { after: 160 },
+        contextualSpacing: false
+      })];
+
+      let metaParts = [];
+      if (data.patientDob) metaParts.push(`DOB: ${formatDate(data.patientDob)}`);
+      if (data.patientPronouns) metaParts.push(`Pronouns: ${data.patientPronouns}`);
+      if (metaParts.length) out.push(para(metaParts.join('  |  '), { size: 20 }));
+      if (data.patientPcp) out.push(para(`Primary Care: ${data.patientPcp}`, { size: 20 }));
+      if (data.patientSituation) out.push(para(`Current Situation: ${data.patientSituation}`, { size: 20 }));
+      return out;
+    }
+
+    // Combined front page for Comprehensive: bio, then a "Quick Reference"
+    // label, then the full (not abbreviated) Critical Safety and Blood Draws
+    // sections -- both physical-harm-prevention content that deserves full
+    // detail up front, not just a summary line -- followed by the rest of
+    // the at-a-glance summary (allergies, communication, primary contact,
+    // one key thing). No table of contents -- this page replaces that need.
+    function buildFrontMatter() {
+      const out = [...buildTitleMeta(), heading('Quick Reference', HeadingLevel.HEADING_2)];
+      out.push(...buildSafety());
+      out.push(...buildBloodDraws());
+
+      if (!data.noAllergies && data.allergies && data.allergies.length > 0) {
+        const names = data.allergies.map(a => a.name).filter(Boolean);
+        if (names.length > 0) out.push(bullet(names.join(', '), { boldPrefix: 'Allergies: ' }));
+      }
+
+      const commLine = data.commAbilities || data.commNonspeaking;
+      if (commLine) out.push(bullet(commLine, { boldPrefix: 'Communication: ' }));
+
+      if (data.contacts && data.contacts.length > 0) {
+        const c = data.contacts[0];
+        const rel = c.relationship ? ` (${c.relationship})` : '';
+        out.push(bullet(`${c.name}${rel} - ${c.phone || ''}`, { boldPrefix: 'Primary Contact: ' }));
+      }
+
+      const oneKeyLine = data.careTeamMattersMost || data.whoKeyInsight;
+      if (oneKeyLine) out.push(goldBox(oneKeyLine));
+
+      out.push(new Paragraph({ children: [new PageBreak()] }));
+      return out;
+    }
+
+    // Unheaded opening statement for the full detail document (page 2
+    // onward): whatever the caregiver wrote as context, plus a fixed closing
+    // line of gratitude. The rest of "Understanding & Approaching Care"
+    // (translations, strategies, what matters most) lives further down,
+    // grouped with the other Communication & Identity sections -- see
+    // buildUnderstandingApproachingCare().
+    function buildCareIntroEpigraph() {
+      const translations = data.careTeamTranslationItems || [];
+      const strategies = data.careTeamStrategyItems || [];
+      const hasAny = data.careTeamIntro || translations.length > 0 || strategies.length > 0 || data.careTeamMattersMost;
+      if (!hasAny) return [];
+      const out = [];
+      if (data.careTeamIntro) out.push(para(data.careTeamIntro));
+      out.push(italicPara('Thank you for taking the time to understand who I am and what I need.'));
+      return out;
+    }
+
     function buildSafety() {
       if (data.noSafetyItems || !data.safetyItems || data.safetyItems.length === 0) return [];
       const out = [new Paragraph({
@@ -136,9 +216,7 @@ const DocxGenerator = {
     }
 
     function buildBloodDraws() {
-      if (data.noBloodDrawRestrictions) {
-        return [heading('Blood Draws & IV Placement', HeadingLevel.HEADING_2), para('Standard blood draw / IV access is fine - no restrictions.')];
-      }
+      if (data.noBloodDrawRestrictions) return [];
       const fields = [data.bloodDrawAvoid, data.bloodDrawPreferred, data.bloodDrawAttempts, data.bloodDrawCommunication];
       if (!fields.some(Boolean)) return [];
       const out = [heading('Blood Draws & IV Placement', HeadingLevel.HEADING_2)];
@@ -150,41 +228,33 @@ const DocxGenerator = {
     }
 
     function buildMedications() {
-      if (!data.noMedications && data.medications.length > 0) {
-        const out = [heading('Current Medications', HeadingLevel.HEADING_2)];
-        const groups = groupByKey(data.medications, 'purpose');
-        for (const [group, meds] of Object.entries(groups)) {
-          const label = group || 'General';
-          const prescriber = meds[0].prescriber ? ` (${meds[0].prescriber})` : '';
-          out.push(para(`${label}${prescriber}`, { bold: true, spacingAfter: 40 }));
-          meds.forEach(m => {
-            let line = m.name;
-            if (m.dose) line += ` ${m.dose}`;
-            if (m.frequency) line += ` - ${m.frequency}`;
-            out.push(bullet(line));
-          });
-        }
-        return out;
-      } else if (data.noMedications) {
-        return [heading('Current Medications', HeadingLevel.HEADING_2), para('No current medications.')];
+      if (data.noMedications || !data.medications || data.medications.length === 0) return [];
+      const out = [heading('Current Medications', HeadingLevel.HEADING_2)];
+      const groups = groupByKey(data.medications, 'purpose');
+      for (const [group, meds] of Object.entries(groups)) {
+        const label = group || 'General';
+        const prescriber = meds[0].prescriber ? ` (${meds[0].prescriber})` : '';
+        out.push(para(`${label}${prescriber}`, { bold: true, spacingAfter: 40 }));
+        meds.forEach(m => {
+          let line = m.name;
+          if (m.dose) line += ` ${m.dose}`;
+          if (m.frequency) line += ` - ${m.frequency}`;
+          out.push(bullet(line));
+        });
       }
-      return [];
+      return out;
     }
 
     function buildAllergies() {
-      if (!data.noAllergies && data.allergies.length > 0) {
-        const out = [heading('Known Allergies', HeadingLevel.HEADING_2)];
-        data.allergies.forEach(a => {
-          let line = '';
-          if (a.reaction) line += ` - ${formatReactionLabel(a.reaction)}`;
-          if (a.notes) line += ` (${a.notes})`;
-          out.push(bullet(line, { boldPrefix: a.name }));
-        });
-        return out;
-      } else if (data.noAllergies) {
-        return [heading('Known Allergies', HeadingLevel.HEADING_2), para('No known drug allergies (NKDA).')];
-      }
-      return [];
+      if (data.noAllergies || !data.allergies || data.allergies.length === 0) return [];
+      const out = [heading('Known Allergies', HeadingLevel.HEADING_2)];
+      data.allergies.forEach(a => {
+        let line = '';
+        if (a.reaction) line += ` - ${formatReactionLabel(a.reaction)}`;
+        if (a.notes) line += ` (${a.notes})`;
+        out.push(bullet(line, { boldPrefix: a.name }));
+      });
+      return out;
     }
 
     function buildMedicalConditions() {
@@ -196,37 +266,45 @@ const DocxGenerator = {
       return out;
     }
 
-    function buildPainProcessing() {
-      const items = data.painProcessingItems || [];
-      if (items.length === 0 && !data.painNeurodivergence && !data.painMedicationNotes) return [];
-      const out = [heading('Understanding Their Pain: Pain Processing', HeadingLevel.HEADING_2)];
-      if (data.painNeurodivergence) out.push(para(data.painNeurodivergence));
-      items.forEach(i => out.push(bullet(i)));
-      if (data.painMedicationNotes) out.push(bullet(data.painMedicationNotes, { boldPrefix: 'How pain medication works for them: ' }));
-      return out;
-    }
-
-    function buildPainManagement() {
+    // Merged Pain Processing + Pain Management: one heading, two labeled
+    // parts -- "How Pain Presents" (the explanation) and "What To Do" (the
+    // watch-for signs and interventions).
+    function buildPain() {
+      const processingItems = data.painProcessingItems || [];
       const signItems = data.painSignItems || [];
-      const fields = [data.painLocalizedInterventions, data.painEscalatingInterventions, data.painComfortItems, data.painRepositioningProtocol, data.painKeyInsight];
-      if (signItems.length === 0 && !fields.some(Boolean)) return [];
-      const out = [heading('Pain Management - Practical Guidance', HeadingLevel.HEADING_2)];
-      if (signItems.length > 0) {
-        out.push(para('Watch for these signs:', { bold: true, spacingAfter: 40 }));
-        signItems.forEach(i => out.push(bullet(i)));
+      const presentFields = [data.painNeurodivergence, data.painMedicationNotes];
+      const doFields = [data.painLocalizedInterventions, data.painEscalatingInterventions, data.painComfortItems, data.painRepositioningProtocol, data.painKeyInsight];
+      const hasPresent = processingItems.length > 0 || presentFields.some(Boolean);
+      const hasDo = signItems.length > 0 || doFields.some(Boolean);
+      if (!hasPresent && !hasDo) return [];
+
+      const out = [heading('Pain Processing & Management', HeadingLevel.HEADING_2)];
+
+      if (hasPresent) {
+        out.push(subheading('How Pain Presents'));
+        if (data.painNeurodivergence) out.push(para(data.painNeurodivergence));
+        processingItems.forEach(i => out.push(bullet(i)));
+        if (data.painMedicationNotes) out.push(bullet(data.painMedicationNotes, { boldPrefix: 'How pain medication works for me: ' }));
       }
-      if (data.painLocalizedInterventions) out.push(bullet(data.painLocalizedInterventions, { boldPrefix: 'For localized pain: ' }));
-      if (data.painEscalatingInterventions) out.push(bullet(data.painEscalatingInterventions, { boldPrefix: 'For overall pain elevation: ' }));
-      if (data.painComfortItems) out.push(para(data.painComfortItems));
-      if (data.painRepositioningProtocol) out.push(warningBox(`CRITICAL - after any repositioning or adding supports: ${data.painRepositioningProtocol}`));
-      if (data.painKeyInsight) out.push(italicPara(data.painKeyInsight));
+
+      if (hasDo) {
+        out.push(subheading('What To Do'));
+        if (signItems.length > 0) {
+          out.push(para('Watch for these signs:', { bold: true, spacingAfter: 40 }));
+          signItems.forEach(i => out.push(bullet(i)));
+        }
+        if (data.painLocalizedInterventions) out.push(bullet(data.painLocalizedInterventions, { boldPrefix: 'For localized pain: ' }));
+        if (data.painEscalatingInterventions) out.push(bullet(data.painEscalatingInterventions, { boldPrefix: 'For overall pain elevation: ' }));
+        if (data.painComfortItems) out.push(para(data.painComfortItems));
+        if (data.painRepositioningProtocol) out.push(warningBox(`CRITICAL - after any repositioning or adding supports: ${data.painRepositioningProtocol}`));
+        if (data.painKeyInsight) out.push(italicPara(data.painKeyInsight));
+      }
+
       return out;
     }
 
     function buildMcs() {
-      if (data.noMcs) {
-        return [heading('Multiple Chemical Sensitivity (MCS)', HeadingLevel.HEADING_2), para('No known chemical or environmental sensitivities.')];
-      }
+      if (data.noMcs) return [];
       const fields = [data.mcsFragrances, data.mcsCleaningAvoid, data.mcsCleaningSafe, data.mcsOther, data.mcsReactions];
       if (!fields.some(Boolean)) return [];
       const out = [heading('Multiple Chemical Sensitivity (MCS)', HeadingLevel.HEADING_2)];
@@ -240,69 +318,54 @@ const DocxGenerator = {
       return out;
     }
 
-    function buildSensory() {
-      if (data.noSensoryNeeds) {
-        return [heading('Sensory & Environmental Needs', HeadingLevel.HEADING_2), para('No specific sensory or environmental needs.')];
-      }
-      const overwhelmItems = data.sensoryOverwhelmItems || [];
-      const fields = [data.sensoryLight, data.sensorySound, data.sensoryTouch, data.sensoryMovement, data.sensoryWhatHelps, data.sensoryWhatWorsens];
-      if (overwhelmItems.length === 0 && !fields.some(Boolean)) return [];
-      const out = [heading('Sensory & Environmental Needs', HeadingLevel.HEADING_2)];
-      if (data.sensoryLight) out.push(bullet(data.sensoryLight, { boldPrefix: 'Light: ' }));
-      if (data.sensorySound) out.push(bullet(data.sensorySound, { boldPrefix: 'Sound: ' }));
-      if (data.sensoryTouch) out.push(bullet(data.sensoryTouch, { boldPrefix: 'Touch / texture: ' }));
-      if (data.sensoryMovement) out.push(bullet(data.sensoryMovement, { boldPrefix: 'Movement / self-regulation: ' }));
-      if (overwhelmItems.length > 0) {
-        out.push(para('Signs of overwhelm:', { bold: true, spacingAfter: 40 }));
-        overwhelmItems.forEach(i => out.push(bullet(i)));
-      }
-      if (data.sensoryWhatHelps) out.push(bullet(data.sensoryWhatHelps, { boldPrefix: 'What helps: ' }));
-      if (data.sensoryWhatWorsens) out.push(bullet(data.sensoryWhatWorsens, { boldPrefix: 'What makes it worse: ' }));
-      return out;
-    }
-
+    // Three parts: how I communicate day-to-day, what to do if I go
+    // nonspeaking, and the direct practical dos/don'ts for talking with me.
     function buildCommunication() {
       const strategyItems = data.commStrategyItems || [];
-      const fields = [data.commAbilities, data.commUnderStress, data.commProcessingStyle, data.commWatchFor, data.commBackupMethod, data.commDecisions];
-      if (strategyItems.length === 0 && !fields.some(Boolean)) return [];
+      const hasAbilities = Boolean(data.commAbilities || data.commNotAssume);
+      const hasNonspeaking = Boolean(data.commNonspeaking);
+      if (!hasAbilities && !hasNonspeaking && strategyItems.length === 0) return [];
+
       const out = [heading('Communication', HeadingLevel.HEADING_2)];
-      if (data.commAbilities) out.push(para(data.commAbilities));
-      if (data.commUnderStress) out.push(bullet(data.commUnderStress, { boldPrefix: 'Under stress: ' }));
-      if (data.commProcessingStyle) out.push(bullet(data.commProcessingStyle, { boldPrefix: 'How they process information: ' }));
-      if (data.commWatchFor) out.push(bullet(data.commWatchFor, { boldPrefix: 'What to watch for / what not to assume: ' }));
-      if (data.commBackupMethod) out.push(bullet(data.commBackupMethod, { boldPrefix: 'Backup communication method: ' }));
+
+      if (hasAbilities) {
+        out.push(subheading('How I Communicate'));
+        if (data.commAbilities) out.push(para(data.commAbilities));
+        if (data.commNotAssume) out.push(bullet(data.commNotAssume, { boldPrefix: 'What NOT to assume: ' }));
+      }
+
+      if (hasNonspeaking) {
+        out.push(subheading('If I’m Nonspeaking'));
+        out.push(para(data.commNonspeaking));
+      }
+
       if (strategyItems.length > 0) {
-        out.push(para('How to communicate with them:', { bold: true, spacingAfter: 40 }));
+        out.push(subheading('How To Talk With Me'));
         strategyItems.forEach(i => out.push(bullet(i)));
       }
-      if (data.commDecisions) out.push(bullet(data.commDecisions, { boldPrefix: 'Including them in care decisions: ' }));
+
       return out;
     }
 
-    function buildNotesForCareTeam() {
+    function buildUnderstandingApproachingCare() {
       const translations = data.careTeamTranslationItems || [];
       const strategies = data.careTeamStrategyItems || [];
-      if (!data.careTeamIntro && translations.length === 0 && strategies.length === 0 && !data.careTeamMattersMost) return [];
-      const pn = pronounForms(data);
+      if (translations.length === 0 && strategies.length === 0 && !data.careTeamMattersMost) return [];
       const out = [heading('Understanding & Approaching Care', HeadingLevel.HEADING_2)];
-      if (data.careTeamIntro) out.push(para(data.careTeamIntro));
       if (translations.length > 0) {
         out.push(para('What might look like "being difficult" is usually:', { bold: true, spacingAfter: 40 }));
         translations.forEach(i => out.push(bullet(i)));
       }
       if (strategies.length > 0) {
-        out.push(para(`${capitalize(pn.subj)} will work well with you if you:`, { bold: true, spacingAfter: 40 }));
+        out.push(para('I will work well with you if you:', { bold: true, spacingAfter: 40 }));
         strategies.forEach(i => out.push(bullet(i)));
       }
       if (data.careTeamMattersMost) out.push(para(data.careTeamMattersMost));
-      out.push(italicPara(`Thank you for taking the time to understand who ${pn.subj} ${pn.plural ? 'are' : 'is'} and what ${pn.subj} ${pn.plural ? 'need' : 'needs'}.`));
       return out;
     }
 
     function buildEatingSwallowing() {
-      if (data.noEatingNeeds) {
-        return [heading('Eating & Swallowing', HeadingLevel.HEADING_2), para('No special food needs or restrictions.')];
-      }
+      if (data.noEatingNeeds) return [];
       const fields = [data.eatingPreferences, data.eatingDental, data.eatingCurrentSituation];
       if (!fields.some(Boolean)) return [];
       const out = [heading('Eating & Swallowing', HeadingLevel.HEADING_2)];
@@ -313,9 +376,7 @@ const DocxGenerator = {
     }
 
     function buildHearingEngagement() {
-      if (data.noHearingEngagementNeeds) {
-        return [heading('Hearing & Engagement', HeadingLevel.HEADING_2), para('No assistive devices or specific engagement patterns.')];
-      }
+      if (data.noHearingEngagementNeeds) return [];
       const fields = [data.hearingAidDetails, data.hearingNontypicalPatterns, data.hearingEngagementComfort];
       if (!fields.some(Boolean)) return [];
       const out = [heading('Hearing & Engagement', HeadingLevel.HEADING_2)];
@@ -329,14 +390,14 @@ const DocxGenerator = {
       const agitation = data.agitationMeaningItems || [];
       const cooperation = data.cooperationStrategyItems || [];
       if (!data.whoPersonality && agitation.length === 0 && cooperation.length === 0 && !data.whoKeyInsight) return [];
-      const out = [heading('Who They Are - Working With Them', HeadingLevel.HEADING_2)];
+      const out = [heading('Who I Am', HeadingLevel.HEADING_2)];
       if (data.whoPersonality) out.push(para(data.whoPersonality));
       if (agitation.length > 0) {
-        out.push(para('If they become agitated during a procedure, it might mean:', { bold: true, spacingAfter: 40 }));
+        out.push(para('If I become agitated during a procedure, it might mean:', { bold: true, spacingAfter: 40 }));
         agitation.forEach(i => out.push(bullet(i)));
       }
       if (cooperation.length > 0) {
-        out.push(para('How to gain cooperation:', { bold: true, spacingAfter: 40 }));
+        out.push(para('How to gain my cooperation:', { bold: true, spacingAfter: 40 }));
         cooperation.forEach(i => out.push(bullet(i)));
       }
       if (data.whoKeyInsight) out.push(italicPara(data.whoKeyInsight));
@@ -347,14 +408,18 @@ const DocxGenerator = {
       const interests = data.topicInterestItems || [];
       const stories = data.topicStoryItems || [];
       if (interests.length === 0 && stories.length === 0 && !data.topicWhatMightHelp) return [];
-      const out = [heading('Topics That Engage Them', HeadingLevel.HEADING_2)];
-      if (interests.length > 0) out.push(bullet(interests.join(', '), { boldPrefix: 'What they love: ' }));
-      if (stories.length > 0) out.push(bullet(stories.join(', '), { boldPrefix: 'Stories they love to tell: ' }));
+      const out = [heading('Topics That Engage Me', HeadingLevel.HEADING_2)];
+      if (interests.length > 0) out.push(bullet(interests.join(', '), { boldPrefix: 'What I love: ' }));
+      if (stories.length > 0) out.push(bullet(stories.join(', '), { boldPrefix: 'Stories I love to tell: ' }));
       if (data.topicWhatMightHelp) out.push(bullet(data.topicWhatMightHelp, { boldPrefix: 'What might help: ' }));
       return out;
     }
 
     function buildContacts() {
+      const hasContacts = data.contacts && data.contacts.length > 0;
+      const hasDoctors = data.doctors && data.doctors.length > 0;
+      if (!hasContacts && !hasDoctors) return [];
+
       const out = [heading('Important Contacts', HeadingLevel.HEADING_2)];
 
       const contactRows = [];
@@ -487,54 +552,33 @@ const DocxGenerator = {
       return out;
     }
 
-    // ---- Title & Meta ----
-    children.push(new Paragraph({
-      children: [new TextRun({ text: data.patientName, bold: true, size: 40, color: UJ_CHARCOAL, font: BRAND_FONT })],
-      spacing: { after: 160 },
-      contextualSpacing: false
-    }));
-
-    let metaParts = [];
-    if (data.patientDob) metaParts.push(`DOB: ${formatDate(data.patientDob)}`);
-    if (data.patientPronouns) metaParts.push(`Pronouns: ${data.patientPronouns}`);
-    if (metaParts.length) {
-      children.push(para(metaParts.join('  |  '), { size: 20 }));
-    }
-    if (data.patientPcp) {
-      children.push(para(`Primary Care: ${data.patientPcp}`, { size: 20 }));
-    }
-    if (data.patientSituation) {
-      children.push(para(`Current Situation: ${data.patientSituation}`, { size: 20 }));
-    }
-
     // ---- Body ----
     if (data.pathway === 'comprehensive') {
       children.push(
-        ...buildSafety(),
-        ...buildBloodDraws(),
-        ...buildAllergies(),
-        ...buildNotesForCareTeam(),
+        ...buildFrontMatter(),
+        ...buildCareIntroEpigraph(),
         ...buildMedicalConditions(),
         ...buildMedications(),
-        ...buildPainProcessing(),
-        ...buildPainManagement(),
-        ...buildMcs(),
-        ...buildSensory(),
-        ...buildCommunication(),
-        ...buildEatingSwallowing(),
-        ...buildHearingEngagement(),
-        ...buildWhoTheyAre(),
-        ...buildTopicsEngage(),
-        ...buildContacts(),
+        ...buildAllergies(),
         ...buildSurgicalHistory(),
         ...buildVisionHearing(),
+        ...buildPain(),
+        ...buildMcs(),
+        ...buildCommunication(),
+        ...buildUnderstandingApproachingCare(),
+        ...buildWhoTheyAre(),
+        ...buildTopicsEngage(),
+        ...buildEatingSwallowing(),
         ...buildSafeFood(),
+        ...buildHearingEngagement(),
         ...buildMobility(),
+        ...buildContacts(),
         ...buildFooter(data.passportAuthorComp)
       );
     } else {
       // Emergency pathway: original order, unchanged.
       children.push(
+        ...buildTitleMeta(),
         ...buildSafety(),
         ...buildMedications(),
         ...buildAllergies(),
@@ -605,5 +649,5 @@ function formatCategoryLabel(value) {
   return map[value] || value;
 }
 
-// pronounForms() and capitalize() are shared globals defined in html-generator.js,
-// which loads before this file (see index.html's script order).
+// formatDate() is a shared global defined in html-generator.js, which loads
+// before this file (see index.html's script order).

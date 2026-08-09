@@ -22,10 +22,14 @@
   }
 
   // ===== Pathway + Section Picker =====
-  // 'emergency' shows the original fixed 6-section flow, untouched.
-  // 'comprehensive' shows every data-pathway="both" section plus whichever
-  // data-pathway="comprehensive" sections the user picked (or that have no
-  // data-section-key, meaning they're always included for that pathway).
+  // 'emergency' shows the original fixed 6-section flow, untouched: every
+  // data-pathway="both" section plus the data-pathway="emergency" one,
+  // unconditionally, no picker involved.
+  // 'comprehensive' gates EVERY section -- both the ones shared with
+  // Emergency (data-pathway="both") and the comprehensive-only ones -- by
+  // the picker's selectedSectionKeys, except fieldsets marked
+  // data-required="true" (currently just Patient Information), which are
+  // always included so there's always at least a name on the passport.
   let currentPathway = 'emergency';
   let selectedSectionKeys = new Set();
 
@@ -39,17 +43,17 @@
     medical: 'Medical',
     'pain-sensory': 'Pain & Sensory',
     'communication-identity': 'Communication & Identity',
-    'daily-care': 'Daily Care & Contacts',
-    additional: 'Additional Sections'
+    'daily-care': 'Daily Care',
+    contacts: 'Contacts'
   };
 
   function computeActiveSections() {
     return Array.from(form.querySelectorAll('.form-section')).filter(s => {
       const pathway = s.dataset.pathway;
-      if (pathway === 'both') return true;
       if (pathway === 'emergency') return currentPathway === 'emergency';
-      if (pathway === 'comprehensive') {
-        if (currentPathway !== 'comprehensive') return false;
+      if (pathway === 'both' || pathway === 'comprehensive') {
+        if (currentPathway === 'emergency') return pathway === 'both';
+        if (s.dataset.required === 'true') return true;
         const key = s.dataset.sectionKey;
         return !key || selectedSectionKeys.has(key);
       }
@@ -93,11 +97,29 @@
       chaptersPresent.forEach(ch => {
         const group = document.createElement('div');
         group.className = 'sidebar-chapter';
-        const title = document.createElement('div');
+        group.dataset.chapter = ch;
+
+        // Chapter header: click to collapse/expand; shows a +/- indicator.
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.className = 'sidebar-chapter-header';
+        const title = document.createElement('span');
         title.className = 'sidebar-chapter-title';
         title.textContent = CHAPTER_LABELS[ch] || ch;
-        group.appendChild(title);
+        const toggle = document.createElement('span');
+        toggle.className = 'sidebar-chapter-toggle';
+        toggle.textContent = '−';
+        toggle.setAttribute('aria-hidden', 'true');
+        header.appendChild(title);
+        header.appendChild(toggle);
+        header.addEventListener('click', () => {
+          const collapsed = group.classList.toggle('collapsed');
+          toggle.textContent = collapsed ? '+' : '−';
+        });
+        group.appendChild(header);
 
+        const sectionsWrap = document.createElement('div');
+        sectionsWrap.className = 'sidebar-chapter-sections';
         sections.forEach((s, i) => {
           if (s.dataset.chapter !== ch) return;
           const legendEl = s.querySelector('legend');
@@ -111,18 +133,37 @@
             updateSection();
             collapseSidebarOnMobile();
           });
-          group.appendChild(link);
+          sectionsWrap.appendChild(link);
         });
+        group.appendChild(sectionsWrap);
 
         sidebarList.appendChild(group);
       });
     }
 
+    const currentFieldset = sections[currentSection];
+    const currentChapter = currentFieldset ? currentFieldset.dataset.chapter : null;
+
+    // Stepping into a section via Next/Previous should never leave it hidden
+    // inside a chapter the caregiver collapsed earlier -- auto-expand it.
+    Array.from(sidebarList.children).forEach(group => {
+      if (group.dataset.chapter === currentChapter && group.classList.contains('collapsed')) {
+        group.classList.remove('collapsed');
+        const toggle = group.querySelector('.sidebar-chapter-toggle');
+        if (toggle) toggle.textContent = '−';
+      }
+    });
+
     Array.from(sidebarList.querySelectorAll('.sidebar-section-link')).forEach(link => {
       const i = parseInt(link.dataset.index, 10);
       link.classList.toggle('active', i === currentSection);
-      link.classList.toggle('visited', i !== currentSection && visitedSections.has(i));
     });
+
+    // Keep the active link in view without yanking the pane's scroll position
+    // back to the top -- scrollIntoView({block:'nearest'}) is a no-op if it's
+    // already visible.
+    const activeLink = sidebarList.querySelector('.sidebar-section-link.active');
+    if (activeLink) activeLink.scrollIntoView({ block: 'nearest' });
   }
 
   function collapseSidebarOnMobile() {
@@ -692,24 +733,11 @@
       data.mcsOther = val('mcs-other');
       data.mcsReactions = val('mcs-reactions');
 
-      // Sensory & Environmental Needs
-      data.noSensoryNeeds = document.getElementById('no-sensory-needs').checked;
-      data.sensoryLight = val('sensory-light');
-      data.sensorySound = val('sensory-sound');
-      data.sensoryTouch = val('sensory-touch');
-      data.sensoryMovement = val('sensory-movement');
-      data.sensoryOverwhelmItems = collectArray('sensoryOverwhelmItems[]', 'textarea').filter(Boolean);
-      data.sensoryWhatHelps = val('sensory-what-helps');
-      data.sensoryWhatWorsens = val('sensory-what-worsens');
-
       // Communication
       data.commAbilities = val('comm-abilities');
-      data.commUnderStress = val('comm-under-stress');
-      data.commProcessingStyle = val('comm-processing-style');
-      data.commWatchFor = val('comm-watch-for');
-      data.commBackupMethod = val('comm-backup-method');
+      data.commNotAssume = val('comm-not-assume');
+      data.commNonspeaking = val('comm-nonspeaking');
       data.commStrategyItems = collectArray('commStrategyItems[]', 'textarea').filter(Boolean);
-      data.commDecisions = val('comm-decisions');
 
       // Notes for Care Team
       data.careTeamIntro = val('care-team-intro');
