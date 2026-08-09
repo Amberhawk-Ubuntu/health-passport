@@ -247,6 +247,96 @@ body {
   background: var(--color-text-muted);
 }
 
+/* ===== Section Picker (Comprehensive pathway) ===== */
+.picker-header {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0;
+}
+.picker-header h1 {
+  font-size: 1.5rem;
+  color: var(--color-primary);
+  margin: 0.5rem 0 0.5rem;
+}
+.picker-intro {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+#picker-form {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.picker-chapter {
+  margin-bottom: 1.5rem;
+}
+.picker-chapter h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--uj-charcoal);
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--uj-gray-line);
+}
+
+.picker-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  row-gap: 0.15rem;
+  align-items: start;
+  background: var(--color-surface);
+  border: 1px solid var(--uj-gray-line);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.6rem;
+  cursor: pointer;
+}
+.picker-item:hover {
+  border-color: var(--uj-mid-orange);
+}
+.picker-item input[type="checkbox"] {
+  grid-row: 1 / 3;
+  margin-top: 0.2rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-action);
+}
+.picker-item-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--uj-charcoal);
+}
+.picker-item-desc {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.picker-recommended {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-action-dark);
+  background: var(--uj-teal-tint);
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+
+.picker-nav {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 1rem 1.5rem 2rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* ===== Form Header ===== */
 .form-header {
   max-width: var(--max-width);
@@ -316,6 +406,106 @@ body {
 .section-tab.visited {
   color: var(--color-text);
   border-color: var(--color-border);
+}
+
+/* ===== Form Body Layout (sidebar + content) ===== */
+.form-body {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+.form-body-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.section-sidebar {
+  width: 230px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 1rem;
+  align-self: flex-start;
+}
+.sidebar-toggle {
+  display: none;
+  width: 100%;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.9rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--uj-charcoal);
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}
+.sidebar-chapter {
+  margin-bottom: 1rem;
+}
+.sidebar-chapter-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  padding: 0.2rem 0.6rem;
+  margin-bottom: 0.15rem;
+}
+.sidebar-section-link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.sidebar-section-link:hover {
+  background: var(--uj-charcoal-tint);
+  color: var(--color-text);
+}
+.sidebar-section-link.active {
+  background: var(--uj-teal-tint);
+  color: var(--color-action-dark);
+  border-left-color: var(--color-action);
+  font-weight: 700;
+}
+.sidebar-section-link.visited {
+  color: var(--color-text);
+}
+
+@media (max-width: 860px) {
+  .form-body {
+    flex-direction: column;
+  }
+  .section-sidebar {
+    width: 100%;
+    position: static;
+  }
+  .sidebar-toggle {
+    display: block;
+  }
+  .sidebar-list {
+    display: none;
+  }
+  .sidebar-list.expanded {
+    display: block;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+  }
 }
 
 /* ===== Form Sections ===== */
@@ -479,20 +669,22 @@ textarea {
   background: var(--uj-teal-tint);
 }
 
-/* ===== Save Panel ===== */
+/* ===== Save Panel =====
+   Deliberately low-key: it's a secondary utility, not a primary action, and
+   sits right above the Previous/Next/Generate row so the two read as one
+   grouped footer rather than the save box competing for attention on its
+   own partway down a short section. */
 .save-panel {
   max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0.85rem 1.5rem;
-  background: var(--color-surface);
-  border: 1px solid var(--uj-gray-line);
-  border-radius: var(--radius-lg);
+  margin: 1.5rem auto 0;
+  padding: 0.75rem 1.5rem 0;
+  border-top: 1px solid var(--uj-gray-line);
 }
 .save-filename-label {
   display: block;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.35rem;
 }
 .save-panel-row {
   display: flex;
@@ -512,7 +704,7 @@ textarea {
 .form-nav {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 1rem 1.5rem 2rem;
+  padding: 0.75rem 1.5rem 2rem;
   display: flex;
   justify-content: space-between;
   gap: 1rem;
@@ -619,6 +811,19 @@ textarea {
   padding: 2rem;
   box-shadow: var(--shadow);
   color: var(--uj-charcoal);
+}
+
+.passport-doc .passport-pathway-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-action-dark);
+  background: var(--uj-teal-tint);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.5rem;
 }
 
 .passport-doc h1 {

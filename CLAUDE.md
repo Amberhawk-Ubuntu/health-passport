@@ -37,8 +37,10 @@ health-passport/
 │                            the vendored libs, then the five scripts below in dependency order.
 ├── css/
 │   └── styles.css          Single stylesheet. CSS custom properties in :root for colors/sizing.
-│                            Includes a @media print block (the "Print / Save as PDF" path) and
-│                            a @media (max-width:600px) responsive block.
+│                            Includes a @media print block (the "Print / Save as PDF" path), an
+│                            @media (max-width:860px) block that collapses the Comprehensive
+│                            sidebar into a toggle, and a @media (max-width:600px) general
+│                            responsive block.
 ├── js/
 │   ├── html-generator.js   HtmlGenerator.generate(data) -> HTML string for on-screen preview
 │   │                        and the print/PDF path. Escapes all user text via esc().
@@ -56,9 +58,12 @@ health-passport/
 ├── vendor/                 Vendored copies of the `docx` and `file-saver` libraries (see
 │                            vendor/README.md) — not CDN-loaded, so the hosted version makes no
 │                            third-party requests.
-└── test-data.json          Sample filled-out state, shaped like SaveLoad's export format
-                             (keys are DOM ids, e.g. "patient-name"), for manual testing via
-                             "Load Saved Passport".
+├── test-data.json          Sample filled-out Emergency-pathway state, shaped like SaveLoad's
+│                            export format (keys are DOM ids, e.g. "patient-name"), for manual
+│                            testing via "Load Saved Passport".
+└── test-data-comprehensive.json   Same idea, Comprehensive pathway — includes `pathway` and
+                             `selectedSections` so it restores straight into the full picker
+                             selection it was saved with.
 ```
 
 Script load order in `index.html` matters: `html-generator.js`, `docx-generator.js`,
@@ -77,26 +82,58 @@ must already exist as globals).
   `attachRemoveHandler`. `js/app.js` always keeps at least one item in each group.
 - **Two different data shapes exist for the same form, on purpose:**
   - `app.js`'s `collectData()` produces the shape consumed by the *generators* — camelCase keys
-    (`patientName`, `medications: [{name, dose, ...}]`).
+    (`patientName`, `medications: [{name, dose, ...}]`), plus `data.pathway` (`'emergency'` or
+    `'comprehensive'`) which both generators branch on to decide section order/content.
   - `save-load.js`'s `collectFormState()` produces the shape used for *save/load/autosave* — keys
-    are literal DOM element ids (`'patient-name'`, `'one-key-text'`), plus `_version` and
-    `_savedAt`. `test-data.json` is in this second shape.
+    are literal DOM element ids (`'patient-name'`, `'one-key-text'`), plus `_version`, `_savedAt`,
+    `pathway`, and `selectedSections` (the picker's chosen section keys). `test-data.json` /
+    `test-data-comprehensive.json` are in this second shape.
   - Don't assume these are interchangeable — if you add a field, update both collectors plus the
     matching generator(s).
-- Saved/exported files are versioned via `_version` (currently `1`) — bump it and add a migration
-  branch in `restoreFormState` if the shape changes in a breaking way.
+- Saved/exported files are versioned via `_version` (currently `2`, bumped when Comprehensive was
+  added — purely additive, so `_version: 1` files still load fine) — bump it again and add a
+  migration branch in `restoreFormState` if the shape ever changes in a breaking way.
+- **Pathway-gating on `.form-section` fieldsets** is done via data attributes, not separate forms:
+  - `data-pathway="both"` — shown in both pathways (Patient Info, Safety, Medications, Allergies,
+    Contacts).
+  - `data-pathway="emergency"` — Emergency only (One Key Thing).
+  - `data-pathway="comprehensive"` — Comprehensive only. Also carries `data-chapter` (which
+    sidebar group it belongs to: `basics` / `medical` / `pain-sensory` / `communication-identity`
+    / `daily-care` / `additional`) and, unless it's always-included (like Passport Details),
+    `data-section-key` matching a checkbox in the picker screen (`#picker-screen`).
+  - `js/app.js`'s `computeActiveSections()` filters all `.form-section` fieldsets by these
+    attributes plus the caregiver's picker selections to build the live `sections` array each
+    time the pathway or picker choice changes (`refreshSections()`). Adding a new Comprehensive
+    section is: add the fieldset with the right attributes, add its checkbox to the picker, add
+    its fields to `collectData()`/`collectFormState()`/`restoreFormState()`/both generators.
 
 ## Product structure
 
-- Landing screen offers two pathways: **Emergency** (implemented, 6 sections: Patient Info,
-  Safety, Medications, Allergies, Contacts, One Key Thing) and **Comprehensive** (`disabled`,
-  "Coming Soon" — not built yet).
-- Form screen is a single `<form>` with one `<fieldset data-section="N">` per step, stepped via
-  Next/Previous, a progress bar, and clickable section tabs. Validation only checks the
-  *current* section's `[required]` fields.
+- Landing screen offers two pathways:
+  - **Emergency** — 6 fixed sections (Patient Info, Safety, Medications, Allergies, Contacts,
+    One Key Thing), flat clickable tab row (`#section-nav`), all in `js/app.js` unchanged since
+    it was finalized. Don't touch its fieldsets/behavior without being asked — treat it as the
+    baseline UX the Comprehensive pathway is built alongside, not over.
+  - **Comprehensive** — everything Emergency has (minus One Key Thing) plus up to ~16 more
+    sections. Flow: `#picker-screen` (caregiver checks which optional sections apply, grouped by
+    chapter; a few are pre-checked as "Recommended") → the same `#form-screen` used by Emergency,
+    but showing only the sections picked, grouped by chapter in a vertical sidebar
+    (`#section-sidebar`) instead of Emergency's flat tab row. The sidebar lists every chapter and
+    every section within it so the caregiver can jump straight to any one, not just step through
+    linearly; on narrow viewports it collapses behind a "Sections ▾" toggle.
+  - Both pathways share one `<form id="passport-form">` and one set of screens — see "Two
+    different data shapes" and "Pathway-gating" above for how fieldsets/data are scoped per
+    pathway.
+- Form screen steps through whichever `.form-section` fieldsets are active for the current
+  pathway (see `computeActiveSections()`), via Next/Previous, a progress bar, and either the flat
+  tab row (Emergency) or the chapter sidebar (Comprehensive). Validation only checks the
+  *current* section's `[required]` fields; both nav styles allow jumping to any section without
+  re-validating earlier ones (matches Emergency's original behavior).
 - Output screen renders `HtmlGenerator`'s HTML into `#passport-preview` for on-screen preview and
-  the print path, and separately calls `DocxGenerator` for the `.docx` download. Keep these two
-  generators in sync when a section's content or layout changes.
+  the print path, and separately calls `DocxGenerator` for the `.docx` download. Both branch
+  internally on `data.pathway` to pick Emergency's original section order/content vs.
+  Comprehensive's fuller, template-ordered set. Keep the two generators in sync when a section's
+  content or layout changes.
 
 ## Invariants (don't break these)
 

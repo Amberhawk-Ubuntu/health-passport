@@ -1,0 +1,158 @@
+{
+  "patient-name": "Alex Chen",
+  "patient-dob": "1994-03-22",
+  "patient-pronouns": "they/them",
+  "patient-pcp": "Dr. Okafor - (555) 233-8100",
+  "patient-situation": "Recovering from spinal fusion surgery, managing chronic pain and sensory overload during hospital stays",
+  "one-key-category": "",
+  "one-key-text": "",
+  "passport-author": "",
+
+  "no-safety-items": false,
+  "safetyItems[]": [
+    "DO NOT position flat on back for more than a few minutes - spinal fusion site, causes severe pain and risks hardware strain"
+  ],
+
+  "no-blood-draw-restrictions": false,
+  "blood-draw-avoid": "Right arm only for draws/IVs - left side has a dialysis access history, any puncture risks infection",
+  "blood-draw-preferred": "Veins roll easily - use a small butterfly needle and stabilize the vein before inserting",
+  "blood-draw-attempts": "Maximum 2 attempts - if unsuccessful, request an experienced phlebotomist",
+  "blood-draw-communication": "Warn before any needle stick - allow 30 seconds to prepare and look away",
+
+  "conditions": [
+    { "name": "Ehlers-Danlos Syndrome (hypermobile type)", "notes": "Joints dislocate easily, standard positioning may cause injury, needs extra padding and frequent repositioning" },
+    { "name": "Cochlear implant (right ear)", "notes": "Avoid MRI machines stronger than 1.5 Tesla, notify radiology before any imaging" }
+  ],
+
+  "no-medications": false,
+  "medications": [
+    { "name": "Gabapentin", "dose": "300mg", "frequency": "3x daily", "purpose": "Pain Management", "prescriber": "Dr. Okafor" },
+    { "name": "Tramadol", "dose": "50mg", "frequency": "as needed, max 4x daily", "purpose": "Pain Management", "prescriber": "Dr. Okafor" },
+    { "name": "Melatonin", "dose": "5mg", "frequency": "nightly", "purpose": "Sleep", "prescriber": "" }
+  ],
+
+  "painProcessingItems[]": [
+    "Chronic pain means the nervous system is always in fight-or-flight - pain at ANY level can trigger a crisis response, not just 8-10 on the pain scale",
+    "Standard pain scales don't work - focus on behavior changes, not number ratings",
+    "Pain doesn't present as grimacing - watch for increased restlessness, withdrawal, repetitive movements, going silent"
+  ],
+  "pain-neurodivergence": "AuDHD with chronic pain - sensory input (loud noises, bright lights, strong fragrances) registers as physical pain, not just discomfort",
+  "pain-medication-notes": "Metabolizes pain medication faster than typical - standard dosing intervals may not last as long",
+
+  "painSignItems[]": [
+    "Increased restlessness, pulling away from touch, repetitive movements, going silent"
+  ],
+  "pain-localized-interventions": "Heat patch to lower back, or ice pack for 15 minutes on the surgical site",
+  "pain-escalating-interventions": "1) Gabapentin 300mg if not given in the last 6 hours  2) Tramadol 50mg as a bridge if needed  3) Contact Dr. Okafor if pain persists despite both",
+  "pain-comfort-items": "Weighted lap pad: this is a pain management tool, not simply a comfort item. Please respect this as part of their pain management strategy.",
+  "pain-repositioning-protocol": "Stay with them for 3-5 minutes and watch their face. Ask \"Is this okay?\" and give time to answer. What seems like it should help may be pressing on a painful area - if you're not certain it's helping, remove it and try something else. Silence does not mean comfort.",
+  "pain-key-insight": "Proactive pain management prevents escalation. Don't wait for them to ask - watch for behavioral changes and offer interventions.",
+
+  "no-mcs": true,
+  "mcs-fragrances": "",
+  "mcs-cleaning-avoid": "",
+  "mcs-cleaning-safe": "",
+  "mcs-other": "",
+  "mcs-reactions": "",
+
+  "no-sensory-needs": false,
+  "sensory-light": "Fluorescent lights are painful - dim lights or allow sunglasses/a hat brim if possible",
+  "sensory-sound": "Monitor alarms and loud voices are overwhelming - lower volume where safe, warn before loud equipment",
+  "sensory-touch": "Certain fabrics and tape adhesive cause distress - ask before applying, offer alternatives when possible",
+  "sensory-movement": "Needs to rock or fidget to stay regulated - this is self-soothing, not agitation. Restricting it can escalate distress.",
+  "sensoryOverwhelmItems[]": [
+    "Goes quiet and still, covers ears, repetitive movements increase",
+    "Becomes rigid or freezes - this is shutdown, not defiance"
+  ],
+  "sensory-what-helps": "Reduce noise and lights, give space, don't force eye contact or conversation, allow stimming",
+  "sensory-what-worsens": "Crowding, multiple people talking at once, forced eye contact, physical restraint unless truly necessary for safety",
+
+  "comm-abilities": "Verbal and understands everything said to them. Ability to speak varies with energy, time of day, and stress.",
+  "comm-under-stress": "Normally verbal but may go nonverbal under pain or sensory overload - this is not refusal, it's a stress response. Allow time, don't demand a verbal answer.",
+  "comm-processing-style": "Needs literal language - avoid idioms/sarcasm. Give one instruction at a time and wait before giving the next. Needs several minutes to process questions - wait for a response, don't repeat.",
+  "comm-watch-for": "Watch for: head nods, hand squeezes, eye gaze direction - these are deliberate communication, not random movements. Can't make eye contact - this doesn't mean they're not listening.",
+  "comm-backup-method": "If nonverbal, use one hand squeeze for yes / two for no, or point to a whiteboard",
+  "commStrategyItems[]": [
+    "DO NOT talk about them in third person while in the room - address them directly, they process everything",
+    "Deaf in the left ear - position yourself on their right side when speaking"
+  ],
+  "comm-decisions": "Ask them directly before asking family. Offer choices rather than open-ended questions when processing is hard.",
+
+  "care-team-intro": "This passport was created to help you provide the best care for Alex. They have complex medical needs that aren't always obvious at first.",
+  "careTeamTranslationItems[]": [
+    "Pain that hasn't been addressed",
+    "Sensory overload from lights, sound, or touch",
+    "Not being heard or taken seriously"
+  ],
+  "careTeamStrategyItems[]": [
+    "Explain what you're doing before touching them",
+    "Allow extra processing time for questions",
+    "Keep environmental noise low when possible"
+  ],
+  "care-team-matters-most": "Building trust matters more than speed. Please don't rush them.",
+
+  "who-personality": "Deeply logical and needs to understand the 'why' - explain rationale before procedures. Dignity and autonomy matter intensely.",
+  "agitationMeaningItems[]": [
+    "Something doesn't make logical sense to them",
+    "Pain hasn't been addressed",
+    "A previous experience with this type of procedure was traumatic"
+  ],
+  "cooperationStrategyItems[]": [
+    "Explain what you're doing and why",
+    "Acknowledge their concerns as valid",
+    "Involve them in problem-solving"
+  ],
+  "who-key-insight": "Agitation during care is often communication - it usually means something specific, not that they're being difficult.",
+
+  "topicInterestItems[]": ["Space exploration", "Woodworking", "Sci-fi novels"],
+  "topicStoryItems[]": ["How they built their own bookshelf", "Their trip to see a rocket launch"],
+  "topic-what-might-help": "Mention recent space news, ask what they're reading, ask about ongoing projects",
+
+  "no-eating-needs": true,
+  "eating-preferences": "",
+  "eating-dental": "",
+  "eating-current-situation": "",
+
+  "no-hearing-engagement-needs": true,
+  "hearing-aid-details": "",
+  "hearing-nontypical-patterns": "",
+  "hearing-engagement-comfort": "",
+
+  "passport-author-comp": "Jordan Chen",
+
+  "surgicalHistoryItems[]": [
+    "Spinal fusion, 2024 - ongoing positioning restrictions, see Critical Safety",
+    "Difficult intubation history - requires an experienced anesthesiologist"
+  ],
+
+  "vision-hearing-details-text": "Cochlear implant (right ear) - see Medical Conditions for MRI restrictions. Some sound localization differences; check hearing side before speaking.",
+
+  "safe-food-will-eat": "",
+  "safe-food-wont-eat": "",
+  "safe-food-preparation": "",
+
+  "mobility-devices-text": "",
+  "mobility-support-level": "",
+  "mobility-fall-risk": "",
+  "mobility-transfer-protocol": "",
+
+  "contacts": [
+    { "name": "Jordan Chen", "phone": "(555) 233-7788", "relationship": "Spouse" },
+    { "name": "Priya Chen", "phone": "(555) 233-9012", "relationship": "Sibling" }
+  ],
+  "doctors": [
+    { "name": "Dr. Okafor", "specialty": "Primary Care", "phone": "(555) 233-8100" },
+    { "name": "Dr. Whitfield", "specialty": "Orthopedic Surgeon", "phone": "(555) 233-4420" }
+  ],
+
+  "pathway": "comprehensive",
+  "selectedSections": [
+    "blood-draws", "medical-conditions", "pain-processing", "pain-management", "mcs",
+    "sensory-environmental", "communication", "notes-care-team", "who-they-are",
+    "topics-engage", "eating-swallowing", "hearing-engagement",
+    "surgical-history", "vision-hearing-details", "safe-food-choices", "mobility-devices"
+  ],
+
+  "_savedAt": "2026-08-08T00:00:00.000Z",
+  "_version": 2
+}

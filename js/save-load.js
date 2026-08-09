@@ -13,30 +13,80 @@ const SaveLoad = {
   fileHandle: null,
   currentFileName: null,
 
+  // app.js assigns this once at init: () => ({ pathway, selectedSections }).
+  // Kept as an injected getter (rather than a parameter threaded through every
+  // save/autoSave call) since pathway/picker state lives in app.js, not the DOM.
+  getPathwayState: null,
+
+  // Set after a successful importFromFile()/autoSave load, so app.js can read
+  // back the pathway/selectedSections that came with the loaded state.
+  lastLoadedState: null,
+
+  // Simple fields collected/restored by DOM id. Shared with Emergency at the
+  // top; everything from 'blood-draw-avoid' down is Comprehensive-only, but
+  // it's harmless to always collect/restore them since the elements always
+  // exist in the DOM (just hidden when their pathway/section isn't active).
+  SIMPLE_FIELDS: [
+    'patient-name', 'patient-dob', 'patient-pronouns', 'patient-pcp',
+    'patient-situation', 'one-key-category', 'one-key-text', 'passport-author',
+    'blood-draw-avoid', 'blood-draw-preferred', 'blood-draw-attempts', 'blood-draw-communication',
+    'pain-neurodivergence', 'pain-medication-notes',
+    'pain-localized-interventions', 'pain-escalating-interventions', 'pain-comfort-items',
+    'pain-repositioning-protocol', 'pain-key-insight',
+    'mcs-fragrances', 'mcs-cleaning-avoid', 'mcs-cleaning-safe', 'mcs-other', 'mcs-reactions',
+    'sensory-light', 'sensory-sound', 'sensory-touch', 'sensory-movement',
+    'sensory-what-helps', 'sensory-what-worsens',
+    'comm-abilities', 'comm-under-stress', 'comm-processing-style', 'comm-watch-for',
+    'comm-backup-method', 'comm-decisions',
+    'care-team-intro', 'care-team-matters-most',
+    'who-personality', 'who-key-insight',
+    'topic-what-might-help',
+    'eating-preferences', 'eating-dental', 'eating-current-situation',
+    'hearing-aid-details', 'hearing-nontypical-patterns', 'hearing-engagement-comfort',
+    'passport-author-comp',
+    'vision-hearing-details-text',
+    'safe-food-will-eat', 'safe-food-wont-eat', 'safe-food-preparation',
+    'mobility-devices-text', 'mobility-support-level', 'mobility-fall-risk', 'mobility-transfer-protocol'
+  ],
+
+  CHECKBOX_FIELDS: [
+    'no-safety-items', 'no-medications', 'no-allergies',
+    'no-blood-draw-restrictions', 'no-mcs', 'no-sensory-needs',
+    'no-eating-needs', 'no-hearing-engagement-needs'
+  ],
+
+  // Repeatable groups with a single named field per item (textarea or text input).
+  SIMPLE_LISTS: [
+    { container: 'safety-items', name: 'safetyItems[]' },
+    { container: 'pain-processing-items', name: 'painProcessingItems[]' },
+    { container: 'pain-signs-items', name: 'painSignItems[]' },
+    { container: 'sensory-overwhelm-items', name: 'sensoryOverwhelmItems[]' },
+    { container: 'comm-strategy-items', name: 'commStrategyItems[]' },
+    { container: 'care-team-translation-items', name: 'careTeamTranslationItems[]' },
+    { container: 'care-team-strategy-items', name: 'careTeamStrategyItems[]' },
+    { container: 'agitation-meaning-items', name: 'agitationMeaningItems[]' },
+    { container: 'cooperation-strategy-items', name: 'cooperationStrategyItems[]' },
+    { container: 'topic-interest-items', name: 'topicInterestItems[]' },
+    { container: 'topic-story-items', name: 'topicStoryItems[]' },
+    { container: 'surgical-history-items', name: 'surgicalHistoryItems[]' }
+  ],
+
   collectFormState() {
     const state = {};
 
-    // Simple fields by ID
-    const simpleFields = [
-      'patient-name', 'patient-dob', 'patient-pronouns', 'patient-pcp',
-      'patient-situation', 'one-key-category', 'one-key-text', 'passport-author'
-    ];
-    simpleFields.forEach(id => {
+    this.SIMPLE_FIELDS.forEach(id => {
       const el = document.getElementById(id);
       if (el) state[id] = el.value;
     });
 
-    // Checkboxes
-    ['no-safety-items', 'no-medications', 'no-allergies'].forEach(id => {
+    this.CHECKBOX_FIELDS.forEach(id => {
       const el = document.getElementById(id);
       if (el) state[id] = el.checked;
     });
 
-    // Safety items
-    state.safetyItems = [];
-    document.querySelectorAll('#safety-items .repeatable-item').forEach(item => {
-      const textarea = item.querySelector('[name="safetyItems[]"]');
-      if (textarea) state.safetyItems.push(textarea.value);
+    this.SIMPLE_LISTS.forEach(({ container, name }) => {
+      state[name] = Array.from(document.querySelectorAll(`#${container} [name="${CSS.escape(name)}"]`))
+        .map(el => el.value);
     });
 
     // Medications
@@ -81,8 +131,22 @@ const SaveLoad = {
       });
     });
 
+    // Medical conditions
+    state.conditions = [];
+    document.querySelectorAll('.condition-item').forEach(item => {
+      state.conditions.push({
+        name: item.querySelector('[name="conditionName[]"]').value,
+        notes: item.querySelector('[name="conditionNotes[]"]').value
+      });
+    });
+
+    // Pathway + section-picker selections (app.js-level state, not DOM state)
+    if (typeof this.getPathwayState === 'function') {
+      Object.assign(state, this.getPathwayState());
+    }
+
     state._savedAt = new Date().toISOString();
-    state._version = 1;
+    state._version = 2;
 
     return state;
   },
@@ -90,18 +154,12 @@ const SaveLoad = {
   restoreFormState(state) {
     if (!state || !state._version) return false;
 
-    // Simple fields
-    const simpleFields = [
-      'patient-name', 'patient-dob', 'patient-pronouns', 'patient-pcp',
-      'patient-situation', 'one-key-category', 'one-key-text', 'passport-author'
-    ];
-    simpleFields.forEach(id => {
+    this.SIMPLE_FIELDS.forEach(id => {
       const el = document.getElementById(id);
       if (el && state[id] !== undefined) el.value = state[id];
     });
 
-    // Checkboxes
-    ['no-safety-items', 'no-medications', 'no-allergies'].forEach(id => {
+    this.CHECKBOX_FIELDS.forEach(id => {
       const el = document.getElementById(id);
       if (el && state[id] !== undefined) {
         el.checked = state[id];
@@ -109,12 +167,14 @@ const SaveLoad = {
       }
     });
 
-    // Rebuild repeatable sections
-    if (state.safetyItems) {
-      this._rebuildRepeatable('safety-items', state.safetyItems, (item, data) => {
-        item.querySelector('[name="safetyItems[]"]').value = data;
-      });
-    }
+    this.SIMPLE_LISTS.forEach(({ container, name }) => {
+      if (state[name]) {
+        this._rebuildRepeatable(container, state[name], (item, data) => {
+          const field = item.querySelector(`[name="${CSS.escape(name)}"]`);
+          if (field) field.value = data;
+        });
+      }
+    });
 
     if (state.medications) {
       this._rebuildRepeatable('medication-items', state.medications, (item, data) => {
@@ -147,6 +207,13 @@ const SaveLoad = {
         item.querySelector('[name="doctorName[]"]').value = data.name || '';
         item.querySelector('[name="doctorSpecialty[]"]').value = data.specialty || '';
         item.querySelector('[name="doctorPhone[]"]').value = data.phone || '';
+      });
+    }
+
+    if (state.conditions) {
+      this._rebuildRepeatable('condition-items', state.conditions, (item, data) => {
+        item.querySelector('[name="conditionName[]"]').value = data.name || '';
+        item.querySelector('[name="conditionNotes[]"]').value = data.notes || '';
       });
     }
 
@@ -258,6 +325,7 @@ const SaveLoad = {
         if (ok) {
           this.fileHandle = handle;
           this.currentFileName = handle.name;
+          this.lastLoadedState = state;
         }
         return ok;
       } catch (err) {
@@ -287,6 +355,7 @@ const SaveLoad = {
             if (ok) {
               this.fileHandle = null;
               this.currentFileName = file.name;
+              this.lastLoadedState = state;
             }
             resolve(ok);
           } catch (err) {

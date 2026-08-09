@@ -10,6 +10,7 @@
   // ===== Screens =====
   const screens = {
     landing: document.getElementById('landing'),
+    picker: document.getElementById('picker-screen'),
     form: document.getElementById('form-screen'),
     output: document.getElementById('output-screen')
   };
@@ -20,10 +21,120 @@
     window.scrollTo(0, 0);
   }
 
+  // ===== Pathway + Section Picker =====
+  // 'emergency' shows the original fixed 6-section flow, untouched.
+  // 'comprehensive' shows every data-pathway="both" section plus whichever
+  // data-pathway="comprehensive" sections the user picked (or that have no
+  // data-section-key, meaning they're always included for that pathway).
+  let currentPathway = 'emergency';
+  let selectedSectionKeys = new Set();
+
+  // save-load.js reads this back whenever it collects state, so pathway/picker
+  // choices travel with saved files and autosave without threading them
+  // through every save call site.
+  SaveLoad.getPathwayState = () => ({ pathway: currentPathway, selectedSections: Array.from(selectedSectionKeys) });
+
+  const CHAPTER_LABELS = {
+    basics: 'Basics',
+    medical: 'Medical',
+    'pain-sensory': 'Pain & Sensory',
+    'communication-identity': 'Communication & Identity',
+    'daily-care': 'Daily Care & Contacts',
+    additional: 'Additional Sections'
+  };
+
+  function computeActiveSections() {
+    return Array.from(form.querySelectorAll('.form-section')).filter(s => {
+      const pathway = s.dataset.pathway;
+      if (pathway === 'both') return true;
+      if (pathway === 'emergency') return currentPathway === 'emergency';
+      if (pathway === 'comprehensive') {
+        if (currentPathway !== 'comprehensive') return false;
+        const key = s.dataset.sectionKey;
+        return !key || selectedSectionKeys.has(key);
+      }
+      return true;
+    });
+  }
+
+  function refreshSections() {
+    form.querySelectorAll('.form-section.active').forEach(s => s.classList.remove('active'));
+    sections = computeActiveSections();
+    totalSections = sections.length;
+  }
+
+  function applyPathwayChrome() {
+    const formTitle = document.getElementById('form-title');
+    if (currentPathway === 'comprehensive') {
+      formTitle.textContent = 'Comprehensive Health Passport';
+      sectionNav.style.display = 'none';
+      sectionSidebar.style.display = '';
+    } else {
+      formTitle.textContent = 'Emergency Health Passport';
+      sectionNav.style.display = '';
+      sectionSidebar.style.display = 'none';
+    }
+  }
+
+  // Builds (and keeps in sync) the vertical sidebar: one heading per chapter,
+  // one clickable link per section within it, so the whole outline is visible
+  // at once instead of only being discoverable by clicking Next repeatedly.
+  function updateSidebar() {
+    const chaptersPresent = [];
+    sections.forEach(s => {
+      const ch = s.dataset.chapter;
+      if (ch && !chaptersPresent.includes(ch)) chaptersPresent.push(ch);
+    });
+
+    const signature = sections.map(s => s.dataset.chapter + '|' + (s.querySelector('legend') || {}).textContent).join(',');
+    if (sidebarList.dataset.signature !== signature) {
+      sidebarList.dataset.signature = signature;
+      sidebarList.innerHTML = '';
+      chaptersPresent.forEach(ch => {
+        const group = document.createElement('div');
+        group.className = 'sidebar-chapter';
+        const title = document.createElement('div');
+        title.className = 'sidebar-chapter-title';
+        title.textContent = CHAPTER_LABELS[ch] || ch;
+        group.appendChild(title);
+
+        sections.forEach((s, i) => {
+          if (s.dataset.chapter !== ch) return;
+          const legendEl = s.querySelector('legend');
+          const link = document.createElement('button');
+          link.type = 'button';
+          link.className = 'sidebar-section-link';
+          link.dataset.index = i;
+          link.textContent = legendEl ? legendEl.textContent.trim() : `Section ${i + 1}`;
+          link.addEventListener('click', () => {
+            currentSection = i;
+            updateSection();
+            collapseSidebarOnMobile();
+          });
+          group.appendChild(link);
+        });
+
+        sidebarList.appendChild(group);
+      });
+    }
+
+    Array.from(sidebarList.querySelectorAll('.sidebar-section-link')).forEach(link => {
+      const i = parseInt(link.dataset.index, 10);
+      link.classList.toggle('active', i === currentSection);
+      link.classList.toggle('visited', i !== currentSection && visitedSections.has(i));
+    });
+  }
+
+  function collapseSidebarOnMobile() {
+    if (window.innerWidth <= 860) {
+      sidebarList.classList.remove('expanded');
+    }
+  }
+
   // ===== Section Navigation =====
   const form = document.getElementById('passport-form');
-  const sections = form.querySelectorAll('.form-section');
-  const totalSections = sections.length;
+  let sections = [];
+  let totalSections = 0;
   let currentSection = 0;
   const visitedSections = new Set([0]);
 
@@ -32,6 +143,14 @@
   const btnGenerate = document.getElementById('btn-generate');
   const progressFill = document.getElementById('progress-fill');
   const sectionTabs = document.querySelectorAll('.section-tab');
+  const sectionNav = document.getElementById('section-nav');
+  const sectionSidebar = document.getElementById('section-sidebar');
+  const sidebarList = document.getElementById('sidebar-list');
+  const sidebarToggle = document.getElementById('sidebar-toggle');
+
+  sidebarToggle.addEventListener('click', () => {
+    sidebarList.classList.toggle('expanded');
+  });
 
   function updateSection() {
     sections.forEach((s, i) => {
@@ -46,19 +165,23 @@
     btnNext.style.display = isLast ? 'none' : '';
     btnGenerate.style.display = isLast ? '' : 'none';
 
-    const pct = ((currentSection + 1) / totalSections) * 100;
+    const pct = totalSections ? ((currentSection + 1) / totalSections) * 100 : 0;
     progressFill.style.width = pct + '%';
 
-    // Update section tabs
-    sectionTabs.forEach((tab, i) => {
-      tab.classList.toggle('active', i === currentSection);
-      tab.classList.toggle('visited', i !== currentSection && visitedSections.has(i));
-    });
+    if (currentPathway === 'comprehensive') {
+      updateSidebar();
+    } else {
+      // Flat section tabs (Emergency pathway, unchanged behavior)
+      sectionTabs.forEach((tab, i) => {
+        tab.classList.toggle('active', i === currentSection);
+        tab.classList.toggle('visited', i !== currentSection && visitedSections.has(i));
+      });
+    }
 
     window.scrollTo(0, 0);
   }
 
-  // Clickable section tabs
+  // Clickable section tabs (Emergency's flat nav)
   sectionTabs.forEach(tab => {
     tab.addEventListener('click', () => {
       const target = parseInt(tab.dataset.goto, 10);
@@ -152,6 +275,23 @@
   btnSaveProgress.addEventListener('click', () => handleSave(false));
   btnSaveAsNew.addEventListener('click', () => handleSave(true));
 
+  function enterFormForLoadedState(state) {
+    currentPathway = state && state.pathway === 'comprehensive' ? 'comprehensive' : 'emergency';
+    selectedSectionKeys = new Set((state && state.selectedSections) || []);
+    // Reflect the restored picker choices back onto the picker checkboxes so
+    // "Back" from the form shows what's actually selected.
+    document.querySelectorAll('#picker-form input[type="checkbox"]').forEach(cb => {
+      cb.checked = selectedSectionKeys.has(cb.dataset.sectionKey);
+    });
+    refreshSections();
+    applyPathwayChrome();
+    showScreen('form');
+    currentSection = 0;
+    visitedSections.clear();
+    visitedSections.add(0);
+    updateSection();
+  }
+
   btnLoadFile.addEventListener('click', async () => {
     const ok = await SaveLoad.importFromFile();
     if (ok) {
@@ -159,9 +299,7 @@
         saveFilenameInput.value = SaveLoad.currentFileName.replace(/\.json$/i, '');
         saveStatus.textContent = `Loaded from "${SaveLoad.currentFileName}". Saving will update this file.`;
       }
-      showScreen('form');
-      currentSection = 0;
-      updateSection();
+      enterFormForLoadedState(SaveLoad.lastLoadedState);
     }
   });
 
@@ -170,9 +308,7 @@
     if (state) {
       SaveLoad.restoreFormState(state);
       autosaveBanner.style.display = 'none';
-      showScreen('form');
-      currentSection = 0;
-      updateSection();
+      enterFormForLoadedState(state);
     }
   });
 
@@ -210,13 +346,43 @@
 
   // ===== Pathway Selection =====
   document.getElementById('btn-emergency').addEventListener('click', () => {
-    showScreen('form');
+    currentPathway = 'emergency';
+    selectedSectionKeys.clear();
+    refreshSections();
+    applyPathwayChrome();
     currentSection = 0;
+    visitedSections.clear();
+    visitedSections.add(0);
+    showScreen('form');
+    updateSection();
+  });
+
+  document.getElementById('btn-comprehensive').addEventListener('click', () => {
+    showScreen('picker');
+  });
+
+  document.getElementById('btn-back-landing-picker').addEventListener('click', () => {
+    showScreen('landing');
+  });
+
+  document.getElementById('btn-picker-continue').addEventListener('click', () => {
+    currentPathway = 'comprehensive';
+    selectedSectionKeys = new Set(
+      Array.from(document.querySelectorAll('#picker-form input[type="checkbox"]:checked'))
+        .map(cb => cb.dataset.sectionKey)
+        .filter(Boolean)
+    );
+    refreshSections();
+    applyPathwayChrome();
+    currentSection = 0;
+    visitedSections.clear();
+    visitedSections.add(0);
+    showScreen('form');
     updateSection();
   });
 
   document.getElementById('btn-back-landing').addEventListener('click', () => {
-    showScreen('landing');
+    showScreen(currentPathway === 'comprehensive' ? 'picker' : 'landing');
   });
 
   // ===== Repeatable Items =====
@@ -236,9 +402,14 @@
         html = contactTemplate(newIndex);
       } else if (type === 'doctor') {
         html = doctorTemplate(newIndex);
+      } else if (type === 'condition') {
+        html = conditionTemplate(newIndex);
       } else {
         const label = btn.dataset.label || 'Item';
-        html = genericTemplate(newIndex, label);
+        const name = btn.dataset.name || 'genericItems[]';
+        const placeholder = btn.dataset.placeholder || '';
+        const field = btn.dataset.field || 'textarea';
+        html = genericTemplate(newIndex, { label, name, placeholder, field });
       }
 
       const wrapper = document.createElement('div');
@@ -253,14 +424,35 @@
     });
   });
 
-  function genericTemplate(index, label) {
+  function genericTemplate(index, opts) {
+    const label = opts.label || 'Item';
+    const name = opts.name || 'genericItems[]';
+    const placeholder = opts.placeholder || '';
+    const inputHtml = opts.field === 'text'
+      ? `<input type="text" name="${name}" placeholder="${placeholder}">`
+      : `<textarea name="${name}" rows="2" placeholder="${placeholder}"></textarea>`;
     return `
       <div class="repeatable-item" data-index="${index}">
         <div class="field-group">
           <label>${label} #${index + 1}</label>
-          <textarea name="safetyItems[]" rows="3" placeholder="e.g., DO NOT use blood pressure cuff on right arm - dialysis access present, could cause permanent damage"></textarea>
+          ${inputHtml}
         </div>
         <button type="button" class="btn-remove-item" aria-label="Remove this item" title="Remove">&times;</button>
+      </div>`;
+  }
+
+  function conditionTemplate(index) {
+    return `
+      <div class="repeatable-item condition-item" data-index="${index}">
+        <div class="field-group">
+          <label>Condition</label>
+          <input type="text" name="conditionName[]" placeholder="e.g., Ehlers-Danlos Syndrome (hypermobile type)">
+        </div>
+        <div class="field-group">
+          <label>Notes / Implications for care</label>
+          <textarea name="conditionNotes[]" rows="2" placeholder="e.g., Joints dislocate easily, standard positioning may cause injury"></textarea>
+        </div>
+        <button type="button" class="btn-remove-item" aria-label="Remove this condition" title="Remove">&times;</button>
       </div>`;
   }
 
@@ -453,10 +645,121 @@
       });
     });
 
-    // One Key Thing
+    // One Key Thing (Emergency only)
     data.oneKeyCategory = val('one-key-category');
     data.oneKeyText = val('one-key-text');
     data.passportAuthor = val('passport-author');
+
+    data.pathway = currentPathway;
+
+    if (currentPathway === 'comprehensive') {
+      // Blood Draws & IV Placement
+      data.noBloodDrawRestrictions = document.getElementById('no-blood-draw-restrictions').checked;
+      data.bloodDrawAvoid = val('blood-draw-avoid');
+      data.bloodDrawPreferred = val('blood-draw-preferred');
+      data.bloodDrawAttempts = val('blood-draw-attempts');
+      data.bloodDrawCommunication = val('blood-draw-communication');
+
+      // Medical Conditions
+      data.conditions = [];
+      document.querySelectorAll('.condition-item').forEach(item => {
+        const name = item.querySelector('[name="conditionName[]"]').value.trim();
+        if (!name) return;
+        data.conditions.push({
+          name: name,
+          notes: item.querySelector('[name="conditionNotes[]"]').value.trim()
+        });
+      });
+
+      // Pain Processing
+      data.painProcessingItems = collectArray('painProcessingItems[]', 'textarea').filter(Boolean);
+      data.painNeurodivergence = val('pain-neurodivergence');
+      data.painMedicationNotes = val('pain-medication-notes');
+
+      // Pain Management
+      data.painSignItems = collectArray('painSignItems[]', 'textarea').filter(Boolean);
+      data.painLocalizedInterventions = val('pain-localized-interventions');
+      data.painEscalatingInterventions = val('pain-escalating-interventions');
+      data.painComfortItems = val('pain-comfort-items');
+      data.painRepositioningProtocol = val('pain-repositioning-protocol');
+      data.painKeyInsight = val('pain-key-insight');
+
+      // Multiple Chemical Sensitivity
+      data.noMcs = document.getElementById('no-mcs').checked;
+      data.mcsFragrances = val('mcs-fragrances');
+      data.mcsCleaningAvoid = val('mcs-cleaning-avoid');
+      data.mcsCleaningSafe = val('mcs-cleaning-safe');
+      data.mcsOther = val('mcs-other');
+      data.mcsReactions = val('mcs-reactions');
+
+      // Sensory & Environmental Needs
+      data.noSensoryNeeds = document.getElementById('no-sensory-needs').checked;
+      data.sensoryLight = val('sensory-light');
+      data.sensorySound = val('sensory-sound');
+      data.sensoryTouch = val('sensory-touch');
+      data.sensoryMovement = val('sensory-movement');
+      data.sensoryOverwhelmItems = collectArray('sensoryOverwhelmItems[]', 'textarea').filter(Boolean);
+      data.sensoryWhatHelps = val('sensory-what-helps');
+      data.sensoryWhatWorsens = val('sensory-what-worsens');
+
+      // Communication
+      data.commAbilities = val('comm-abilities');
+      data.commUnderStress = val('comm-under-stress');
+      data.commProcessingStyle = val('comm-processing-style');
+      data.commWatchFor = val('comm-watch-for');
+      data.commBackupMethod = val('comm-backup-method');
+      data.commStrategyItems = collectArray('commStrategyItems[]', 'textarea').filter(Boolean);
+      data.commDecisions = val('comm-decisions');
+
+      // Notes for Care Team
+      data.careTeamIntro = val('care-team-intro');
+      data.careTeamTranslationItems = collectArray('careTeamTranslationItems[]', 'textarea').filter(Boolean);
+      data.careTeamStrategyItems = collectArray('careTeamStrategyItems[]', 'textarea').filter(Boolean);
+      data.careTeamMattersMost = val('care-team-matters-most');
+
+      // Who They Are
+      data.whoPersonality = val('who-personality');
+      data.agitationMeaningItems = collectArray('agitationMeaningItems[]', 'textarea').filter(Boolean);
+      data.cooperationStrategyItems = collectArray('cooperationStrategyItems[]', 'textarea').filter(Boolean);
+      data.whoKeyInsight = val('who-key-insight');
+
+      // Topics That Engage Them
+      data.topicInterestItems = collectArray('topicInterestItems[]', 'input').filter(Boolean);
+      data.topicStoryItems = collectArray('topicStoryItems[]', 'input').filter(Boolean);
+      data.topicWhatMightHelp = val('topic-what-might-help');
+
+      // Eating & Swallowing
+      data.noEatingNeeds = document.getElementById('no-eating-needs').checked;
+      data.eatingPreferences = val('eating-preferences');
+      data.eatingDental = val('eating-dental');
+      data.eatingCurrentSituation = val('eating-current-situation');
+
+      // Hearing & Engagement
+      data.noHearingEngagementNeeds = document.getElementById('no-hearing-engagement-needs').checked;
+      data.hearingAidDetails = val('hearing-aid-details');
+      data.hearingNontypicalPatterns = val('hearing-nontypical-patterns');
+      data.hearingEngagementComfort = val('hearing-engagement-comfort');
+
+      // Passport Details (Comprehensive's own prepared-by field)
+      data.passportAuthorComp = val('passport-author-comp');
+
+      // Surgical History
+      data.surgicalHistoryItems = collectArray('surgicalHistoryItems[]', 'textarea').filter(Boolean);
+
+      // Vision/Hearing Details
+      data.visionHearingDetails = val('vision-hearing-details-text');
+
+      // Safe Food Choices
+      data.safeFoodWillEat = val('safe-food-will-eat');
+      data.safeFoodWontEat = val('safe-food-wont-eat');
+      data.safeFoodPreparation = val('safe-food-preparation');
+
+      // Mobility & Assistive Devices
+      data.mobilityDevices = val('mobility-devices-text');
+      data.mobilitySupportLevel = val('mobility-support-level');
+      data.mobilityFallRisk = val('mobility-fall-risk');
+      data.mobilityTransferProtocol = val('mobility-transfer-protocol');
+    }
 
     return data;
   }
@@ -517,6 +820,10 @@
     if (confirm('Start over? All entered data will be cleared.')) {
       form.reset();
       SaveLoad.clearAutoSave();
+      currentPathway = 'emergency';
+      selectedSectionKeys.clear();
+      refreshSections();
+      applyPathwayChrome();
       currentSection = 0;
       visitedSections.clear();
       visitedSections.add(0);
@@ -560,6 +867,7 @@
   });
 
   // ===== Init =====
+  refreshSections();
   updateSection();
 
 })();
