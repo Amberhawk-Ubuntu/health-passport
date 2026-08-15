@@ -69,14 +69,22 @@
 
   function applyPathwayChrome() {
     const formTitle = document.getElementById('form-title');
+    const btnBackLanding = document.getElementById('btn-back-landing');
     if (currentPathway === 'comprehensive') {
       formTitle.textContent = 'Comprehensive Health Passport';
       sectionNav.style.display = 'none';
       sectionSidebar.style.display = '';
+      // Comprehensive's "Back" actually returns to the section picker (see
+      // the btn-back-landing handler below), so say so instead of implying
+      // it leaves the form entirely.
+      btnBackLanding.textContent = '← Back to Section Choices';
+      btnBackLanding.setAttribute('aria-label', 'Back to section choices');
     } else {
       formTitle.textContent = 'Emergency Health Passport';
       sectionNav.style.display = '';
       sectionSidebar.style.display = 'none';
+      btnBackLanding.textContent = '← Back';
+      btnBackLanding.setAttribute('aria-label', 'Back to start');
     }
   }
 
@@ -326,6 +334,7 @@
     });
     refreshSections();
     applyPathwayChrome();
+    syncPronounOtherVisibility();
     showScreen('form');
     currentSection = 0;
     visitedSections.clear();
@@ -358,15 +367,23 @@
     autosaveBanner.style.display = 'none';
   });
 
-  // Suggest a save file name from the patient's name, but only while the user
-  // hasn't typed one in themselves (and hasn't already saved/loaded a real file).
+  // Suggest a save file name from the patient's first name, kept in sync as
+  // they keep typing -- but only while the user hasn't overridden the
+  // suggestion themselves (and hasn't already saved/loaded a real file).
+  // Comparing against lastSuggestedName (rather than "is it empty") is what
+  // lets the suggestion keep updating on every keystroke instead of freezing
+  // after the first character, since by then the field is no longer empty.
   const patientNameInput = document.getElementById('patient-name');
+  let lastSuggestedFilename = '';
   patientNameInput.addEventListener('input', () => {
     if (SaveLoad.currentFileName) return;
-    if (saveFilenameInput.value.trim()) return;
-    if (patientNameInput.value.trim()) {
-      saveFilenameInput.value = patientNameInput.value.trim();
-    }
+    const current = saveFilenameInput.value.trim();
+    if (current && current !== lastSuggestedFilename) return;
+
+    const firstName = patientNameInput.value.trim().split(/\s+/)[0] || '';
+    const suggestion = firstName ? `Health Passport for ${firstName}` : '';
+    saveFilenameInput.value = suggestion;
+    lastSuggestedFilename = suggestion;
   });
 
   // Auto-save on field changes (debounced)
@@ -399,12 +416,24 @@
   });
 
   document.getElementById('btn-comprehensive').addEventListener('click', () => {
+    // Fresh visit to the picker from the landing screen, not a mid-form
+    // edit -- make sure a stale position from an earlier form session
+    // doesn't leak into this one (see btn-picker-continue below).
+    sectionElementBeforePickerEdit = null;
     showScreen('picker');
   });
 
   document.getElementById('btn-back-landing-picker').addEventListener('click', () => {
     showScreen('landing');
   });
+
+  // Remembers which section fieldset was on-screen when the caregiver used
+  // "Back to Section Choices" mid-form, so btn-picker-continue below can
+  // return them to it instead of always resetting to section 0 -- editing
+  // one checkbox shouldn't cost their place in a long Comprehensive form.
+  // Holds an actual DOM element (stable across screens) rather than an
+  // index/key, since section order/count can shift with the new selection.
+  let sectionElementBeforePickerEdit = null;
 
   document.getElementById('btn-picker-continue').addEventListener('click', () => {
     currentPathway = 'comprehensive';
@@ -415,15 +444,33 @@
     );
     refreshSections();
     applyPathwayChrome();
-    currentSection = 0;
-    visitedSections.clear();
-    visitedSections.add(0);
+
+    // Only worth losing position over if the section that was active is no
+    // longer part of the new selection -- otherwise land back on it.
+    const preservedIndex = sectionElementBeforePickerEdit
+      ? sections.indexOf(sectionElementBeforePickerEdit)
+      : -1;
+    if (preservedIndex !== -1) {
+      currentSection = preservedIndex;
+      visitedSections.add(preservedIndex);
+    } else {
+      currentSection = 0;
+      visitedSections.clear();
+      visitedSections.add(0);
+    }
+    sectionElementBeforePickerEdit = null;
+
     showScreen('form');
     updateSection();
   });
 
   document.getElementById('btn-back-landing').addEventListener('click', () => {
-    showScreen(currentPathway === 'comprehensive' ? 'picker' : 'landing');
+    if (currentPathway === 'comprehensive') {
+      sectionElementBeforePickerEdit = sections[currentSection] || null;
+      showScreen('picker');
+    } else {
+      showScreen('landing');
+    }
   });
 
   // ===== Repeatable Items =====
@@ -627,6 +674,9 @@
     data.patientName = val('patient-name');
     data.patientDob = val('patient-dob');
     data.patientPronouns = val('patient-pronouns');
+    if (data.patientPronouns === 'other') {
+      data.patientPronouns = val('patient-pronouns-other').trim() || 'Other';
+    }
     data.patientPcp = val('patient-pcp');
     data.patientSituation = val('patient-situation');
 
@@ -694,99 +744,137 @@
     data.pathway = currentPathway;
 
     if (currentPathway === 'comprehensive') {
+      // Each block below only runs if its section's picker checkbox is
+      // currently selected. This has to be checked here, not just at the
+      // fieldset-visibility level (computeActiveSections) -- unchecking a
+      // section on the picker after it was once filled in doesn't clear the
+      // now-hidden fieldset's DOM values, so reading by id unconditionally
+      // would leak that stale, invisible-to-the-user data into the generated
+      // passport. See CLAUDE.md's "Pathway-gating" section.
+      const isSelected = key => selectedSectionKeys.has(key);
+
       // Blood Draws & IV Placement
-      data.noBloodDrawRestrictions = document.getElementById('no-blood-draw-restrictions').checked;
-      data.bloodDrawAvoid = val('blood-draw-avoid');
-      data.bloodDrawPreferred = val('blood-draw-preferred');
-      data.bloodDrawAttempts = val('blood-draw-attempts');
-      data.bloodDrawCommunication = val('blood-draw-communication');
+      if (isSelected('blood-draws')) {
+        data.noBloodDrawRestrictions = document.getElementById('no-blood-draw-restrictions').checked;
+        data.bloodDrawAvoid = val('blood-draw-avoid');
+        data.bloodDrawPreferred = val('blood-draw-preferred');
+        data.bloodDrawAttempts = val('blood-draw-attempts');
+        data.bloodDrawCommunication = val('blood-draw-communication');
+      }
 
       // Medical Conditions
-      data.conditions = [];
-      document.querySelectorAll('.condition-item').forEach(item => {
-        const name = item.querySelector('[name="conditionName[]"]').value.trim();
-        if (!name) return;
-        data.conditions.push({
-          name: name,
-          notes: item.querySelector('[name="conditionNotes[]"]').value.trim()
+      if (isSelected('medical-conditions')) {
+        data.conditions = [];
+        document.querySelectorAll('.condition-item').forEach(item => {
+          const name = item.querySelector('[name="conditionName[]"]').value.trim();
+          if (!name) return;
+          data.conditions.push({
+            name: name,
+            notes: item.querySelector('[name="conditionNotes[]"]').value.trim()
+          });
         });
-      });
+      }
 
-      // Pain Processing
-      data.painProcessingItems = collectArray('painProcessingItems[]', 'textarea').filter(Boolean);
-      data.painNeurodivergence = val('pain-neurodivergence');
-      data.painMedicationNotes = val('pain-medication-notes');
+      // Pain Processing & Management (one fieldset, one section key)
+      if (isSelected('pain-processing')) {
+        data.painProcessingItems = collectArray('painProcessingItems[]', 'textarea').filter(Boolean);
+        data.painNeurodivergence = val('pain-neurodivergence');
+        data.painMedicationNotes = val('pain-medication-notes');
 
-      // Pain Management
-      data.painSignItems = collectArray('painSignItems[]', 'textarea').filter(Boolean);
-      data.painLocalizedInterventions = val('pain-localized-interventions');
-      data.painEscalatingInterventions = val('pain-escalating-interventions');
-      data.painComfortItems = val('pain-comfort-items');
-      data.painRepositioningProtocol = val('pain-repositioning-protocol');
-      data.painKeyInsight = val('pain-key-insight');
+        data.painSignItems = collectArray('painSignItems[]', 'textarea').filter(Boolean);
+        data.painLocalizedInterventions = val('pain-localized-interventions');
+        data.painEscalatingInterventions = val('pain-escalating-interventions');
+        data.painComfortItems = val('pain-comfort-items');
+        data.painRepositioningProtocol = val('pain-repositioning-protocol');
+        data.painKeyInsight = val('pain-key-insight');
+      }
 
       // Multiple Chemical Sensitivity
-      data.noMcs = document.getElementById('no-mcs').checked;
-      data.mcsFragrances = val('mcs-fragrances');
-      data.mcsCleaningAvoid = val('mcs-cleaning-avoid');
-      data.mcsCleaningSafe = val('mcs-cleaning-safe');
-      data.mcsOther = val('mcs-other');
-      data.mcsReactions = val('mcs-reactions');
+      if (isSelected('mcs')) {
+        data.noMcs = document.getElementById('no-mcs').checked;
+        data.mcsFragrances = val('mcs-fragrances');
+        data.mcsCleaningAvoid = val('mcs-cleaning-avoid');
+        data.mcsCleaningSafe = val('mcs-cleaning-safe');
+        data.mcsOther = val('mcs-other');
+        data.mcsReactions = val('mcs-reactions');
+      }
 
       // Communication
-      data.commAbilities = val('comm-abilities');
-      data.commNotAssume = val('comm-not-assume');
-      data.commNonspeaking = val('comm-nonspeaking');
-      data.commStrategyItems = collectArray('commStrategyItems[]', 'textarea').filter(Boolean);
+      if (isSelected('communication')) {
+        data.commAbilities = val('comm-abilities');
+        data.commNotAssume = val('comm-not-assume');
+        data.commNonspeaking = val('comm-nonspeaking');
+        data.commStrategyItems = collectArray('commStrategyItems[]', 'textarea').filter(Boolean);
+      }
 
-      // Notes for Care Team
-      data.careTeamIntro = val('care-team-intro');
-      data.careTeamTranslationItems = collectArray('careTeamTranslationItems[]', 'textarea').filter(Boolean);
-      data.careTeamStrategyItems = collectArray('careTeamStrategyItems[]', 'textarea').filter(Boolean);
-      data.careTeamMattersMost = val('care-team-matters-most');
+      // Notes for Care Team (Understanding & Approaching Care)
+      if (isSelected('notes-care-team')) {
+        data.careTeamIntro = val('care-team-intro');
+        data.careTeamTranslationItems = collectArray('careTeamTranslationItems[]', 'textarea').filter(Boolean);
+        data.careTeamStrategyItems = collectArray('careTeamStrategyItems[]', 'textarea').filter(Boolean);
+        data.careTeamMattersMost = val('care-team-matters-most');
+      }
 
       // Who They Are
-      data.whoPersonality = val('who-personality');
-      data.agitationMeaningItems = collectArray('agitationMeaningItems[]', 'textarea').filter(Boolean);
-      data.cooperationStrategyItems = collectArray('cooperationStrategyItems[]', 'textarea').filter(Boolean);
-      data.whoKeyInsight = val('who-key-insight');
+      if (isSelected('who-they-are')) {
+        data.whoPersonality = val('who-personality');
+        data.agitationMeaningItems = collectArray('agitationMeaningItems[]', 'textarea').filter(Boolean);
+        data.cooperationStrategyItems = collectArray('cooperationStrategyItems[]', 'textarea').filter(Boolean);
+        data.whoKeyInsight = val('who-key-insight');
+      }
 
       // Topics That Engage Them
-      data.topicInterestItems = collectArray('topicInterestItems[]', 'input').filter(Boolean);
-      data.topicStoryItems = collectArray('topicStoryItems[]', 'input').filter(Boolean);
-      data.topicWhatMightHelp = val('topic-what-might-help');
+      if (isSelected('topics-engage')) {
+        data.topicInterestItems = collectArray('topicInterestItems[]', 'input').filter(Boolean);
+        data.topicStoryItems = collectArray('topicStoryItems[]', 'input').filter(Boolean);
+        data.topicWhatMightHelp = val('topic-what-might-help');
+      }
 
       // Eating & Swallowing
-      data.noEatingNeeds = document.getElementById('no-eating-needs').checked;
-      data.eatingPreferences = val('eating-preferences');
-      data.eatingDental = val('eating-dental');
-      data.eatingCurrentSituation = val('eating-current-situation');
+      if (isSelected('eating-swallowing')) {
+        data.noEatingNeeds = document.getElementById('no-eating-needs').checked;
+        data.eatingPreferences = val('eating-preferences');
+        data.eatingDental = val('eating-dental');
+        data.eatingCurrentSituation = val('eating-current-situation');
+      }
 
       // Hearing & Engagement
-      data.noHearingEngagementNeeds = document.getElementById('no-hearing-engagement-needs').checked;
-      data.hearingAidDetails = val('hearing-aid-details');
-      data.hearingNontypicalPatterns = val('hearing-nontypical-patterns');
-      data.hearingEngagementComfort = val('hearing-engagement-comfort');
+      if (isSelected('hearing-engagement')) {
+        data.noHearingEngagementNeeds = document.getElementById('no-hearing-engagement-needs').checked;
+        data.hearingAidDetails = val('hearing-aid-details');
+        data.hearingNontypicalPatterns = val('hearing-nontypical-patterns');
+        data.hearingEngagementComfort = val('hearing-engagement-comfort');
+      }
 
       // Passport Details (Comprehensive's own prepared-by field)
-      data.passportAuthorComp = val('passport-author-comp');
+      if (isSelected('passport-details')) {
+        data.passportAuthorComp = val('passport-author-comp');
+      }
 
       // Surgical History
-      data.surgicalHistoryItems = collectArray('surgicalHistoryItems[]', 'textarea').filter(Boolean);
+      if (isSelected('surgical-history')) {
+        data.surgicalHistoryItems = collectArray('surgicalHistoryItems[]', 'textarea').filter(Boolean);
+      }
 
       // Vision/Hearing Details
-      data.visionHearingDetails = val('vision-hearing-details-text');
+      if (isSelected('vision-hearing-details')) {
+        data.visionHearingDetails = val('vision-hearing-details-text');
+      }
 
       // Safe Food Choices
-      data.safeFoodWillEat = val('safe-food-will-eat');
-      data.safeFoodWontEat = val('safe-food-wont-eat');
-      data.safeFoodPreparation = val('safe-food-preparation');
+      if (isSelected('safe-food-choices')) {
+        data.safeFoodWillEat = val('safe-food-will-eat');
+        data.safeFoodWontEat = val('safe-food-wont-eat');
+        data.safeFoodPreparation = val('safe-food-preparation');
+      }
 
       // Mobility & Assistive Devices
-      data.mobilityDevices = val('mobility-devices-text');
-      data.mobilitySupportLevel = val('mobility-support-level');
-      data.mobilityFallRisk = val('mobility-fall-risk');
-      data.mobilityTransferProtocol = val('mobility-transfer-protocol');
+      if (isSelected('mobility-devices')) {
+        data.mobilityDevices = val('mobility-devices-text');
+        data.mobilitySupportLevel = val('mobility-support-level');
+        data.mobilityFallRisk = val('mobility-fall-risk');
+        data.mobilityTransferProtocol = val('mobility-transfer-protocol');
+      }
     }
 
     return data;
@@ -878,6 +966,19 @@
   setupNoneToggle('no-safety-items', 'safety-items');
   setupNoneToggle('no-medications', 'medication-items');
   setupNoneToggle('no-allergies', 'allergy-items');
+
+  // ===== "Other" pronouns text field =====
+  // Shown only when "Other" is picked, so the passport can carry the actual
+  // pronouns instead of the word "other" -- and re-synced after a save/load
+  // restore, since restoreFormState() sets the select's value directly
+  // without firing a change event.
+  const pronounSelect = document.getElementById('patient-pronouns');
+  const pronounOtherGroup = document.getElementById('patient-pronouns-other-group');
+  function syncPronounOtherVisibility() {
+    pronounOtherGroup.style.display = pronounSelect.value === 'other' ? '' : 'none';
+  }
+  pronounSelect.addEventListener('change', syncPronounOtherVisibility);
+  syncPronounOtherVisibility();
 
   // ===== Keyboard Navigation =====
   document.addEventListener('keydown', (e) => {

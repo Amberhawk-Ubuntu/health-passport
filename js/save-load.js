@@ -27,7 +27,7 @@ const SaveLoad = {
   // it's harmless to always collect/restore them since the elements always
   // exist in the DOM (just hidden when their pathway/section isn't active).
   SIMPLE_FIELDS: [
-    'patient-name', 'patient-dob', 'patient-pronouns', 'patient-pcp',
+    'patient-name', 'patient-dob', 'patient-pronouns', 'patient-pronouns-other', 'patient-pcp',
     'patient-situation', 'one-key-category', 'one-key-text', 'passport-author',
     'blood-draw-avoid', 'blood-draw-preferred', 'blood-draw-attempts', 'blood-draw-communication',
     'pain-neurodivergence', 'pain-medication-notes',
