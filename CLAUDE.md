@@ -58,7 +58,7 @@ health-passport/
 ├── vendor/                 Vendored copies of the `docx` and `file-saver` libraries (see
 │                            vendor/README.md) — not CDN-loaded, so the hosted version makes no
 │                            third-party requests.
-├── test-data.json          Sample filled-out Emergency-pathway state, shaped like SaveLoad's
+├── test-data-emergency.json   Sample filled-out Emergency-pathway state, shaped like SaveLoad's
 │                            export format (keys are DOM ids, e.g. "patient-name"), for manual
 │                            testing via "Load Saved Passport".
 └── test-data-comprehensive.json   Same idea, Comprehensive pathway — includes `pathway` and
@@ -86,7 +86,7 @@ must already exist as globals).
     `'comprehensive'`) which both generators branch on to decide section order/content.
   - `save-load.js`'s `collectFormState()` produces the shape used for *save/load/autosave* — keys
     are literal DOM element ids (`'patient-name'`, `'one-key-text'`), plus `_version`, `_savedAt`,
-    `pathway`, and `selectedSections` (the picker's chosen section keys). `test-data.json` /
+    `pathway`, and `selectedSections` (the picker's chosen section keys). `test-data-emergency.json` /
     `test-data-comprehensive.json` are in this second shape.
   - Don't assume these are interchangeable — if you add a field, update both collectors plus the
     matching generator(s).
