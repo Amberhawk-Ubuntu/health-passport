@@ -13,6 +13,8 @@ plain HTML/CSS/JS in your browser — there is no backend, no database, and no a
 - **Live version:** https://amberhawk-ubuntu.github.io/health-passport/
 - **Run it locally:** clone the repo and open [`index.html`](index.html) directly in a browser.
   No install, build step, or server required.
+- **Helpful Guide:** this guide provides an extended explanation of the information this health
+  passport can contain.
 
 ```bash
 git clone https://github.com/Amberhawk-Ubuntu/health-passport.git
